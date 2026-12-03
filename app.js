@@ -3,7 +3,10 @@
 "use strict";
 
 /* ---------- Konfigurasi bawaan ---------- */
-const DEFAULT_SHEET = "https://docs.google.com/spreadsheets/d/1jxp4xgO8mVy23-HSZC1b8GjGGg5xCiRzZAWhn-0sCik/edit";
+const CFG = window.ES_CONFIG || {};
+const DEFAULT_SHEET = CFG.sheet || "https://docs.google.com/spreadsheets/d/1jxp4xgO8mVy23-HSZC1b8GjGGg5xCiRzZAWhn-0sCik/edit";
+const DEFAULT_API = CFG.api || "";
+const SCRIPT_URL = "https://github.com/raihanhafidh/easy-seeking/blob/main/apps-script/Code.gs";
 const TEMPLATE_ID = "1h1Ec4m9irz8QHPqemkbpoVq0e4HBReBwWHqUxC3aUzI"; // template kosong untuk pengguna lain
 const STORE = "easy-seeking.v2";
 const FEED_URL = /localhost|127\.0\.0\.1/.test(location.hostname) ? "data/jobs.json" : "https://raw.githubusercontent.com/raihanhafidh/easy-seeking/main/data/jobs.json";
@@ -19,13 +22,17 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const fmtDate = (d, o = { day: "numeric", month: "short", year: "numeric" }) => d ? d.toLocaleDateString("id-ID", o) : "—";
 
 /* ---------- Sumber sheet (link disimpan lokal, profil dari tab Profil) ---------- */
-function loadSheetUrl() {
-  let s = DEFAULT_SHEET;
-  try { s = JSON.parse(localStorage.getItem(STORE) || "{}").sheet || s; } catch (e) {}
-  const q = new URLSearchParams(location.search).get("sheet");
-  if (q) s = q.startsWith("http") ? q : `https://docs.google.com/spreadsheets/d/${q}/edit`;
-  return s;
+function loadConn() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) {}
+  const qs = new URLSearchParams(location.search);
+  let sheet = s.sheet || DEFAULT_SHEET, api = s.api || DEFAULT_API;
+  const q = qs.get("sheet"), qa = qs.get("api");
+  if (q) sheet = q.startsWith("http") ? q : `https://docs.google.com/spreadsheets/d/${q}/edit`;
+  if (qa) api = qa;
+  return { sheet, api, pin: s.pin || "" };
 }
+function saveConn() { localStorage.setItem(STORE, JSON.stringify({ sheet: state.sheet, api: state.api, pin: state.pin })); }
 function sheetParts(url) {
   const id = (String(url).match(/\/d\/([a-zA-Z0-9-_]+)/) || [])[1] || (/^[a-zA-Z0-9-_]{30,}$/.test(url) ? url : null);
   return { id };
@@ -49,14 +56,15 @@ function parseCSV(text) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows.map(r => r.map(c => c.trim()));
 }
+const NOT_CONNECTED = "Dashboard belum terhubung ke Google Sheet. Buka bagian Profil lalu ikuti langkah “Hubungkan ke Google Sheet”.";
 async function fetchTab(id, sheet) {
   const url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=0${sheet ? `&sheet=${encodeURIComponent(sheet)}` : ""}&_=${Date.now()}`;
   let res;
   try { res = await fetch(url); }
-  catch (e) { throw new Error("Sheet belum bisa diakses. Ubah berbagi Google Sheet ke “Siapa saja yang memiliki link dapat melihat”, lalu tekan Sinkron."); }
-  if (!res.ok) throw new Error("Sheet tidak bisa dibaca. Pastikan aksesnya “Siapa saja yang memiliki link dapat melihat”.");
+  catch (e) { throw new Error(NOT_CONNECTED); }
+  if (!res.ok) throw new Error(NOT_CONNECTED);
   const txt = await res.text();
-  if (/^\s*</.test(txt)) throw new Error("Sheet masih privat. Ubah akses ke “Siapa saja yang memiliki link dapat melihat”.");
+  if (/^\s*</.test(txt)) throw new Error(NOT_CONNECTED);
   return parseCSV(txt);
 }
 
@@ -151,7 +159,7 @@ function normChannel(s) {
 }
 const normSource = s => { s = String(s || "").trim(); return !s || s === "-" ? "Tidak dicatat" : s; };
 
-function toApps(rows) {
+function toApps(rows, rowNums) {
   const hi = rows.findIndex(r => r.filter(c => [COLS.company, COLS.role, COLS.status, COLS.date].some(re => re.test(c))).length >= 2);
   if (hi < 0) throw new Error("Header kolom tab Lamaran tidak ditemukan.");
   const head = rows[hi], idx = {}, used = new Set();
@@ -160,12 +168,13 @@ function toApps(rows) {
     if (i >= 0) { idx[k] = i; used.add(i); }
   }
   const t0 = today0();
-  return rows.slice(hi + 1).filter(r => idx.company !== undefined && r[idx.company]).map((r, n) => {
+  return rows.slice(hi + 1).map((r, i) => ({ r, row: rowNums ? rowNums[i] : hi + i + 2 }))
+    .filter(({ r }) => idx.company !== undefined && r[idx.company]).map(({ r, row }, n) => {
     const g = k => idx[k] !== undefined ? (r[idx[k]] || "").trim() : "";
     const st = normStatus(g("status")), date = parseDate(g("date")), updated = parseDate(g("updated")) || date;
     const role = g("role") === "-" ? "" : g("role");
     return {
-      id: n, company: g("company"), role, docsRaw: g("docs"), channel: normChannel(g("channel")), source: normSource(g("source")),
+      id: n, row, raw: Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])), companyCol: head[idx.company], company: g("company"), role, docsRaw: g("docs"), channel: normChannel(g("channel")), source: normSource(g("source")),
       statusRaw: g("status"), status: st.key, statusLabel: st.label, date, updated,
       age: date ? Math.round((t0 - date) / DAY) : null, sinceUpdate: updated ? Math.round((t0 - updated) / DAY) : null,
       location: g("location"), workMode: g("workMode"), jobType: g("jobType"), priority: g("priority"), link: g("link"),
@@ -176,16 +185,55 @@ function toApps(rows) {
   });
 }
 
-async function fetchAll(sheetUrl) {
-  const { id } = sheetParts(sheetUrl);
-  if (!id) throw new Error("Link Google Sheet tidak valid.");
-  let profile = {}, apps;
+/* Mode utama: Apps Script web app (baca + tulis). Cadangan: CSV publik (hanya baca). */
+async function fetchApi(api) {
+  let res, j = null;
+  try { res = await fetch(`${api}${api.includes("?") ? "&" : "?"}action=read&_=${Date.now()}`); j = await res.json(); }
+  catch (e) { throw new Error("Tidak bisa terhubung ke Apps Script. Cek URL web app di Profil → Koneksi, dan pastikan aksesnya “Siapa saja”."); }
+  if (!j.ok) throw new Error(j.error || "Apps Script mengembalikan galat.");
+  return j;
+}
+async function apiPost(payload) {
+  if (!state.api) { openConnect(); throw new Error("Hubungkan dashboard ke Google Sheet dulu supaya bisa menyimpan."); }
+  let pin = state.pin;
+  if (!pin) { pin = (prompt("Masukkan PIN Easy Seeking untuk menyimpan perubahan:") || "").trim(); if (!pin) throw new Error("Penyimpanan dibatalkan."); }
+  let j;
+  try {
+    const res = await fetch(state.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...payload, pin }) });
+    j = await res.json();
+  } catch (e) { throw new Error("Gagal menghubungi Apps Script. Coba lagi sebentar."); }
+  if (!j.ok) { if (/PIN/.test(j.error || "")) { state.pin = ""; saveConn(); } throw new Error(j.error || "Gagal menyimpan."); }
+  state.pin = pin; saveConn();
+  return j;
+}
+async function fetchAll(conn) {
+  if (conn.api) {
+    const j = await fetchApi(conn.api);
+    const head = j.columns.map(c => c.name);
+    return {
+      profile: parseProfile(j.profile.map(f => [f.label, f.value])),
+      apps: j.rows.length ? toApps([head, ...j.rows.map(r => r.values)], j.rows.map(r => r.row)) : [],
+      schema: { profile: j.profile, columns: j.columns, live: true }, sheetUrl: j.url
+    };
+  }
+  const { id } = sheetParts(conn.sheet);
+  if (!id) throw new Error(NOT_CONNECTED);
+  let profile = {}, apps, pRows = [];
   const [pr, lr] = await Promise.allSettled([fetchTab(id, "Profil"), fetchTab(id, "Lamaran")]);
   if (lr.status === "rejected") throw lr.reason;
+  // gviz mengosongkan judul kolom bertipe tanggal; tebak dari isinya
+  const h0 = lr.value[0] || [];
+  let dateCols = 0;
+  h0.forEach((h, i) => { if (!h && lr.value.slice(1, 6).some(r => parseDate(r[i]))) h0[i] = dateCols++ ? "Update Terakhir" : "Tanggal Daftar"; });
   try { apps = toApps(lr.value); }
   catch (e) { apps = toApps(await fetchTab(id)); } // sheet lama tanpa tab "Lamaran"
-  if (pr.status === "fulfilled" && pr.value.some(r => /target posisi|jurusan|deskripsi diri/i.test(r[0] || ""))) profile = parseProfile(pr.value);
-  return { profile, apps };
+  if (pr.status === "fulfilled" && pr.value.some(r => /target posisi|jurusan|deskripsi diri/i.test(r[0] || ""))) {
+    profile = parseProfile(pr.value);
+    const start = pr.value.findIndex(r => /^data$/i.test(r[0] || ""));
+    pRows = pr.value.slice(start + 1).filter(r => r[0]).map(r => ({ label: r[0], value: r[1] || "", hint: r[2] || "", options: null }));
+  }
+  const head = (lr.value.find(r => r.some(c => COLS.company.test(c))) || []).filter(Boolean);
+  return { profile, apps, schema: { profile: pRows, columns: head.map(h => ({ name: h, options: null, date: /tanggal|update/i.test(h) })), live: false } };
 }
 
 /* ---------- Analisis ---------- */
@@ -237,11 +285,11 @@ function buildInsights(A, p) {
   else if (A.respRate < 10) out.push({ t: "bad", tag: "Konversi", h: `Tingkat respon ${A.respRate}%, di bawah rata-rata.`, p: "Rata-rata pelamar mendapat respon dari 10–20% lamaran. Revisi CV agar memuat kata kunci dari deskripsi lowongan, tambahkan hasil terukur, dan prioritaskan posisi yang syaratnya paling cocok." });
   else out.push({ t: "good", tag: "Konversi", h: `Tingkat respon ${A.respRate}%, interview ${A.intRate}%.`, p: "CV-mu sudah lolos screening di sebagian perusahaan. Fokus berikutnya: siapkan 5 cerita STAR (Situasi, Tugas, Aksi, Hasil) untuk interview." });
   if (A.followUp.length) out.push({ t: "warn", tag: "Follow-up", h: `${A.followUp.length} lamaran menunggu lebih dari seminggu.`, p: `${A.followUp.slice(0, 3).map(a => a.company).join(", ")}${A.followUp.length > 3 ? " dan lainnya" : ""}. Kirim email follow-up singkat; klik barisnya di Tracker untuk contoh pesan.` });
-  if (A.cold.length) out.push({ t: "bad", tag: "Dingin", h: `${A.cold.length} lamaran tanpa kabar lebih dari 3 minggu.`, p: "Ubah statusnya jadi “Tidak ada kabar” di sheet supaya pipeline tetap akurat, lalu fokus ke lowongan baru." });
+  if (A.cold.length) out.push({ t: "bad", tag: "Dingin", h: `${A.cold.length} lamaran tanpa kabar lebih dari 3 minggu.`, p: "Ubah statusnya jadi “Tidak ada kabar” (klik barisnya di Tracker → Edit) supaya pipeline tetap akurat, lalu fokus ke lowongan baru." });
   // Sumber lowongan
   const best = A.sourceEff.filter(x => x.mature >= 3).sort((a, b) => b.resp / b.mature - a.resp / a.mature)[0];
   if (best && best.resp) out.push({ t: "good", tag: "Sumber terbaik", h: `${best.s} paling sering membalas.`, p: `${best.resp} dari ${best.mature} lamaran via ${best.s} mendapat respon. Prioritaskan portal ini dan aktifkan notifikasi lowongannya.` });
-  else if (A.realSources < 2) out.push({ t: "warn", tag: "Sumber", h: A.realSources ? `Lowongan baru datang dari ${A.sources[0][0]}.` : "Sumber lowongan belum dicatat.", p: A.realSources ? "Tambah 2–3 portal lain (LinkedIn, Glints, JobStreet, Karirhub Kemnaker) dan minta referral dari kenalan; referral punya peluang interview jauh lebih tinggi." : "Isi kolom Sumber Lowongan di sheet (LinkedIn, Glints, Instagram, dll.) supaya dashboard bisa menghitung portal mana yang paling efektif." });
+  else if (A.realSources < 2) out.push({ t: "warn", tag: "Sumber", h: A.realSources ? `Lowongan baru datang dari ${A.sources[0][0]}.` : "Sumber lowongan belum dicatat.", p: A.realSources ? "Tambah 2–3 portal lain (LinkedIn, Glints, JobStreet, Karirhub Kemnaker) dan minta referral dari kenalan; referral punya peluang interview jauh lebih tinggi." : "Isi Sumber Lowongan tiap lamaran (LinkedIn, Glints, Instagram, dll.) supaya dashboard bisa menghitung portal mana yang paling efektif." });
   else out.push({ t: "good", tag: "Sumber", h: `${A.realSources} sumber lowongan aktif.`, p: "Variasi sumber membantu menjangkau lebih banyak rekruter. Setelah ada respon, bagian ini akan menunjukkan portal yang paling efektif." });
   // Bidang & pendidikan
   const [topC, topCn] = A.clusters[0] || [];
@@ -249,7 +297,7 @@ function buildInsights(A, p) {
   if (edu.label && p.major) {
     const fit = A.clusters.filter(([c]) => edu.roles.some(r => cluster(r) === c)).reduce((s, [, n]) => s + n, 0);
     out.push({ t: "info", tag: "Pendidikan", h: `${pct(fit, A.N)}% lamaran sejalan dengan jurusan ${p.major}.`, p: `Posisi yang biasanya cocok untuk ${edu.label}: ${edu.roles.slice(0, 4).join(", ")}. Lihat bagian Lowongan untuk rekomendasi lengkap.` });
-  } else out.push({ t: "info", tag: "Pendidikan", h: "Lengkapi jurusan di tab Profil.", p: "Dengan jurusan dan deskripsi diri, dashboard bisa menyarankan posisi yang sesuai latar belakangmu dan mencocokkan lowongan baru secara otomatis." });
+  } else out.push({ t: "info", tag: "Pendidikan", h: "Lengkapi jurusan di Profil.", p: "Dengan jurusan dan deskripsi diri, dashboard bisa menyarankan posisi yang sesuai latar belakangmu dan mencocokkan lowongan baru secara otomatis." });
   if (topC) {
     const share = pct(topCn, A.N);
     out.push({ t: share > 70 ? "warn" : "info", tag: "Fokus bidang", h: share > 70 ? `${share}% lamaran di ${topC}.` : `Lamaranmu tersebar di ${A.clusters.length} bidang.`,
@@ -257,7 +305,7 @@ function buildInsights(A, p) {
         : `Terbanyak: ${A.clusters.slice(0, 3).map(([n, c]) => `${n} (${c})`).join(", ")}. Pilih 1–2 bidang utama agar CV dan portofolio lebih tajam.` });
   }
   out.push({ t: "info", tag: "Dokumen", h: "Siapkan paket dokumen siap kirim.", p: `Paling sering diminta: ${A.docs.slice(0, 4).map(([d, c]) => `${d} (${c}×)`).join(", ") || "—"}.${A.docs.find(d => d[0] === "Portofolio") ? " Buat portofolio PDF ringkas 5–8 halaman." : ""}${A.docs.find(d => d[0] === "Tes / Assessment") ? " Ada tes keterampilan; latih kecepatan mengetik & Excel dasar." : ""}` });
-  if (!p.about) out.push({ t: "warn", tag: "Profil", h: "Deskripsi diri masih kosong.", p: "Tulis 3–6 kalimat di tab Profil. Deskripsi ini dipakai untuk menilai seberapa cocok tiap lowongan baru dengan dirimu." });
+  if (!p.about) out.push({ t: "warn", tag: "Profil", h: "Deskripsi diri masih kosong.", p: "Tulis 3–6 kalimat di bagian Profil. Deskripsi ini dipakai untuk menilai seberapa cocok tiap lowongan baru dengan dirimu." });
   if (A.streak >= 3) out.push({ t: "good", tag: "Konsistensi", h: `${A.streak} hari berturut-turut melamar.`, p: "Konsistensi adalah prediktor terbaik keberhasilan mencari kerja. Jaga streak ini, tapi beri jeda sehari tiap minggu." });
   return out;
 }
@@ -266,7 +314,7 @@ function buildActions(A, p, topJobs) {
   if (need) acts.push(`Kirim <b>${need} lamaran lagi</b> minggu ini untuk mencapai target ${p.weekly}.`);
   topJobs.slice(0, 2).forEach(j => acts.push(`Lamar <b>${esc(j.title)}</b> di ${esc(j.company)} (cocok ${j.match}%) <a href="${esc(j.url)}" target="_blank" rel="noopener">buka ↗</a>`));
   A.followUp.slice(0, 3).forEach(a => acts.push(`Follow-up ke <b>${esc(a.company)}</b> (${esc(a.role || "posisi")}), sudah ${a.sinceUpdate} hari.`));
-  if (!p.about || !p.major) acts.push("Lengkapi <b>jurusan</b> dan <b>deskripsi diri</b> di tab Profil supaya rekomendasi lebih akurat.");
+  if (!p.about || !p.major) acts.push("Lengkapi <b>jurusan</b> dan <b>deskripsi diri</b> di bagian Profil supaya rekomendasi lebih akurat.");
   if (A.realSources < 3) acts.push("Coba satu sumber baru: LinkedIn, Glints, atau minta referral dari 2 kenalan.");
   acts.push("Perbarui CV dengan 2–3 kata kunci dari lowongan yang paling kamu incar.");
   if (A.interviews.length) acts.push("Latih jawaban interview dengan metode STAR untuk proses yang sedang berjalan.");
@@ -307,7 +355,8 @@ function scoredJobs() {
 }
 
 /* ---------- Render ---------- */
-let state = { apps: [], A: null, profile: { weekly: 10 }, sheet: loadSheetUrl(), feed: null, sort: { k: "date", asc: false }, role: null, feedShown: 12 };
+const CONN = loadConn();
+let state = { apps: [], A: null, profile: { weekly: 10 }, sheet: CONN.sheet, api: CONN.api, pin: CONN.pin, schema: { profile: [], columns: [], live: false }, feed: null, sort: { k: "date", asc: false }, role: null, feedShown: 12 };
 
 function countUp(el, to, dur = 1400, suffix = "") {
   const t0 = performance.now();
@@ -324,7 +373,7 @@ function renderAll() {
   $("#heroName").textContent = p.name || "kamu";
   $("#heroLede").textContent = A.N
     ? `${A.N} lamaran tercatat sejak ${fmtDate(A.first, { day: "numeric", month: "long" })}. ${A.waiting.length} masih menunggu kabar, ${A.interviews.length} sudah sampai tahap interview.`
-    : "Belum ada lamaran di sheet. Tambahkan baris pertamamu, lalu tekan Sinkron.";
+    : "Belum ada lamaran. Tekan “+ Tambah lamaran” di bagian Tracker untuk mencatat yang pertama.";
   $("#heroStats").innerHTML = [[A.N, "Total lamaran"], [A.week, "Minggu ini"], [A.streak, "Hari beruntun"], [A.score, "Skor Seeking"]]
     .map(([v, l]) => `<div class="hstat"><b data-v="${v}">0</b><span>${l}</span></div>`).join("");
   $$("#heroStats b").forEach(b => countUp(b, +b.dataset.v));
@@ -403,7 +452,6 @@ function renderTable() {
   }).join("");
   $("#emptyRows").hidden = rows.length > 0;
   $$(".tbl th").forEach(th => { th.classList.toggle("sorted", th.dataset.k === k); th.classList.toggle("asc", th.dataset.k === k && asc); });
-  const { id } = sheetParts(state.sheet); $("#openSheet").href = id ? `https://docs.google.com/spreadsheets/d/${id}/edit#gid=0` : "#";
 }
 
 function openDrawer(a) {
@@ -425,7 +473,9 @@ function openDrawer(a) {
     ${row("Sumber", esc(a.source))}${row("Cara melamar", esc(a.channel))}${row("Dokumen", esc(a.docsRaw))}
     ${row("Lokasi", esc([a.location, a.workMode, a.jobType].filter(Boolean).join(" · ")))}${row("Gaji", esc(a.salary))}${row("Kontak HR", esc(a.contact))}
     ${row("Lowongan", a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Buka link ↗</a>` : "")}${row("Catatan", esc(a.notes))}</dl>
-    <div class="tip"><b>${tip[0]}</b>${esc(tip[1])}</div>`;
+    <div class="tip"><b>${tip[0]}</b>${esc(tip[1])}</div>
+    <div class="form-actions" style="margin-top:22px"><button class="btn-pill dark" type="button" id="editApp">✎ Edit lamaran</button></div>`;
+  $("#editApp").onclick = () => openAppForm(a);
   $("#drawer").hidden = false; $("#drawerClose").focus();
 }
 
@@ -436,9 +486,9 @@ function renderLowongan() {
     ? `<div><span class="k">Rekomendasi sesuai pendidikan</span><h4>${esc([p.eduLevel, p.major].filter(Boolean).join(" ") || edu.label)}</h4>
         <p>${p.school ? esc(p.school) + ". " : ""}Lulusan ${esc(edu.label)} biasanya cocok untuk posisi di samping. Klik untuk mencari lowongannya.</p></div>
        <div class="roles">${edu.roles.map(r => `<button type="button" data-r="${esc(r)}">${esc(r)} →</button>`).join("")}</div>`
-    : `<div><span class="k">Rekomendasi sesuai pendidikan</span><h4>Isi pendidikan & jurusan di tab Profil.</h4>
+    : `<div><span class="k">Rekomendasi sesuai pendidikan</span><h4>Isi pendidikan & jurusan di Profil.</h4>
         <p>Dashboard akan menyarankan posisi yang sesuai latar belakangmu, dan memakai deskripsi dirimu untuk menilai tiap lowongan baru.</p></div>
-       <div class="roles"><a class="btn-pill" href="${profileUrl()}" target="_blank" rel="noopener">Buka tab Profil ↗</a></div>`;
+       <div class="roles"><a class="btn-pill" href="#profil">Isi profil →</a></div>`;
   renderFeed();
   renderJobs();
 }
@@ -452,14 +502,14 @@ function renderFeed() {
     $("#feed").innerHTML = `<div class="feed-empty"><h4>Feed lowongan otomatis belum aktif.</h4><p class="muted">Lowongan dari LinkedIn, Glints, Indeed, dan portal lain akan muncul di sini dan diperbarui otomatis setiap 8 jam setelah kunci API job search dipasang di repo. Sementara itu, pakai pencarian langsung di bawah.</p></div>`;
     $("#moreJobs").hidden = true; return;
   }
-  $("#feedMeta").textContent = `${f.jobs.length} lowongan terkumpul · diperbarui otomatis ${new Date(f.generatedAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })} · skor dihitung dari target posisi, jurusan, skill, deskripsi diri, dan lokasi di tab Profil`;
+  $("#feedMeta").textContent = `${f.jobs.length} lowongan terkumpul · diperbarui otomatis ${new Date(f.generatedAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })} · skor dihitung dari target posisi, jurusan, skill, deskripsi diri, dan lokasi di Profil`;
   const shown = list.slice(0, state.feedShown);
   $("#feed").innerHTML = shown.length ? shown.map(j => `<a class="jc" href="${esc(j.url)}" target="_blank" rel="noopener">
       <div class="m" style="--p:${j.match}"><span>${j.match}%</span></div>
       <div><h4>${esc(j.title)}</h4><p class="co">${esc(j.company || "—")} · ${esc(j.location || "Indonesia")}</p>
       <p class="why">${j.reasons.length ? "Cocok karena " + esc(j.reasons.join(", ")) : "Kecocokan rendah dengan profilmu."}</p>
       <div class="tags"><span class="src">${esc(j.via || j.source)}</span>${j.postedAt ? `<span>${ago(j.postedAt)}</span>` : ""}${j.type ? `<span>${esc(j.type)}</span>` : ""}${j.remote ? "<span>Remote</span>" : ""}${j.applied ? "<span>Sudah dilamar</span>" : ""}</div></div></a>`).join("")
-    : `<div class="feed-empty"><h4>Belum ada yang cocok dengan filter ini.</h4><p class="muted">Turunkan batas kecocokan atau tambah target posisi di tab Profil.</p></div>`;
+    : `<div class="feed-empty"><h4>Belum ada yang cocok dengan filter ini.</h4><p class="muted">Turunkan batas kecocokan atau tambah target posisi di Profil.</p></div>`;
   $("#moreJobs").hidden = list.length <= state.feedShown;
 }
 function ago(iso) {
@@ -479,16 +529,122 @@ function renderJobs() {
 }
 function profileUrl() { const { id } = sheetParts(state.sheet); return id ? `https://docs.google.com/spreadsheets/d/${id}/edit#gid=101` : "#"; }
 function renderProfile() {
-  const p = state.profile, f = $("#profileForm");
+  const p = state.profile, live = state.schema.live;
   const item = (k, v, cls = "") => `<div class="${cls}"><dt>${k}</dt><dd class="${v ? (cls.includes("about") ? "about" : "") : "empty"}">${v ? esc(v) : "belum diisi"}</dd></div>`;
   $("#profileView").innerHTML = [
     item("Nama", p.name), item("Lokasi dicari", p.location), item("Level pengalaman", p.level),
     item("Pendidikan", [p.eduLevel, p.major].filter(Boolean).join(" ")), item("Institusi", [p.school, p.gradYear].filter(Boolean).join(", ")), item("Target / minggu", p.weekly ? p.weekly + " lamaran" : ""),
     item("Target posisi", p.roles, "wide"), item("Skill", p.skills, "wide"), item("Deskripsi diri", p.about, "wide about")
   ].join("");
-  f.elements.sheet.value = state.sheet;
-  $("#editProfile").href = profileUrl();
+  const filled = state.schema.profile.filter(f => f.value).length, total = state.schema.profile.length;
+  $("#pfNote").textContent = total ? `${filled} dari ${total} data profil terisi.` : "";
+  $("#editProfileBtn").hidden = !total;
+  renderSetup();
+  const c = $("#connForm");
+  c.elements.api.value = state.api; c.elements.sheet.value = state.sheet; c.elements.pin.value = state.pin;
+  $("#openSheet").href = profileUrl().replace("#gid=101", "");
   $("#copyTemplate").href = `https://docs.google.com/spreadsheets/d/${TEMPLATE_ID}/copy`;
+  if (!live) $("#profileEdit").hidden = true;
+}
+function renderSetup() {
+  const card = $("#setupCard");
+  card.hidden = state.schema.live;
+  if (state.schema.live) return;
+  card.innerHTML = `<span class="k">Satu kali saja · ±3 menit</span><h4>Hubungkan ke Google Sheet supaya semua bisa diisi dari sini</h4>
+    <ol>
+      <li>Buka <a href="${esc(profileUrl().replace("#gid=101", ""))}" target="_blank" rel="noopener">Google Sheet tracker ↗</a>, lalu menu <b>Ekstensi → Apps Script</b>.</li>
+      <li>Hapus isi <code>Code.gs</code>, lalu tempel kode penghubung. <button type="button" class="linkish" id="copyCode">Salin kode</button> · <a href="${SCRIPT_URL}" target="_blank" rel="noopener">lihat kode ↗</a></li>
+      <li>Ganti <code>ganti-pin-ini</code> di baris atas dengan PIN pilihanmu, lalu tekan <b>Simpan</b>.</li>
+      <li><b>Terapkan → Deployment baru</b> → jenis <b>Aplikasi web</b>, “Jalankan sebagai” <b>Saya</b>, “Yang memiliki akses” <b>Siapa saja</b> → <b>Terapkan</b>, lalu izinkan aksesnya.</li>
+      <li>Salin <b>URL aplikasi web</b> (berakhiran <code>/exec</code>) dan tempel di bawah.</li>
+    </ol>
+    <form id="quickConn" class="quick"><input name="api" placeholder="https://script.google.com/macros/s/…/exec" required autocomplete="off"><button class="btn-pill dark">Hubungkan</button></form>
+    <p class="muted small">Setelah terhubung, Google Sheet boleh tetap privat. Orang lain bisa melihat dashboard, tapi hanya yang tahu PIN yang bisa mengubah data.</p>`;
+}
+function openConnect() {
+  const t = state.schema.live ? $("#connBox") : $("#setupCard");
+  if (state.schema.live) $("#connBox").open = true;
+  lenis ? lenis.scrollTo(t, { offset: -100 }) : t.scrollIntoView({ behavior: "smooth" });
+}
+
+/* ---------- Form isian (profil & lamaran) ---------- */
+const isoDate = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "";
+function field(name, value, o = {}) {
+  value = value ?? "";
+  let input;
+  if (o.options?.length) {
+    const opts = [...new Set(["", ...o.options, ...(value && !o.options.includes(value) ? [value] : [])])];
+    input = `<select name="${esc(name)}">${opts.map(v => `<option value="${esc(v)}" ${v === value ? "selected" : ""}>${esc(v || "— pilih —")}</option>`).join("")}</select>`;
+  } else if (o.long) input = `<textarea name="${esc(name)}" rows="${o.rows || 3}" ${o.placeholder ? `placeholder="${esc(o.placeholder)}"` : ""}>${esc(value)}</textarea>`;
+  else input = `<input name="${esc(name)}" type="${o.type || "text"}" value="${esc(value)}" ${o.required ? "required" : ""} ${o.list ? `list="${o.list}"` : ""} ${o.placeholder ? `placeholder="${esc(o.placeholder)}"` : ""}>`;
+  return `<label class="${o.wide ? "wide" : ""}">${esc(name)}${o.required ? " *" : ""}${o.hint ? `<small>${esc(o.hint)}</small>` : ""}${input}</label>`;
+}
+function formValues(form) {
+  const out = {};
+  $$("input[name],select[name],textarea[name]", form).forEach(el => { out[el.name] = el.value.trim(); });
+  return out;
+}
+async function submitWith(btn, fn) {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = "Menyimpan…";
+  try { await fn(); return true; }
+  catch (e) { toast(e.message); return false; }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+
+function openProfileForm() {
+  if (!state.schema.live) { toast("Hubungkan ke Google Sheet dulu supaya profil bisa disimpan."); openConnect(); return; }
+  const f = $("#profileEdit");
+  f.innerHTML = state.schema.profile.map(x => {
+    const long = /deskripsi diri/i.test(x.label) ? 6 : /pengalaman kerja|skill|target posisi|bidang yang/i.test(x.label) ? 2 : 0;
+    return field(x.label, x.value, { options: x.options, hint: x.hint, long: !!long, rows: long, wide: !!long,
+      type: /target lamaran|tahun lulus/i.test(x.label) ? "number" : /link/i.test(x.label) ? "url" : "text" });
+  }).join("") + `<div class="wide form-actions"><button class="btn-pill dark" type="submit">Simpan profil</button><button class="btn-ghost dark" type="button" id="cancelProfile">Batal</button></div>`;
+  f.hidden = false; $("#profileView").hidden = true; $(".pf-bar").hidden = true;
+  $("#cancelProfile").onclick = closeProfileForm;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const vals = formValues(f), changed = {};
+    state.schema.profile.forEach(x => { if ((vals[x.label] ?? "") !== (x.value ?? "")) changed[x.label] = vals[x.label]; });
+    if (!Object.keys(changed).length) { closeProfileForm(); return; }
+    const ok = await submitWith(e.submitter || $("button[type=submit]", f), () => apiPost({ action: "saveProfile", values: changed }));
+    if (ok) { closeProfileForm(); toast("Profil tersimpan ✦"); state.role = null; await sync(false); }
+  };
+  const first = $("input,select,textarea", f); first && first.focus({ preventScroll: true });
+}
+function closeProfileForm() { $("#profileEdit").hidden = true; $("#profileView").hidden = false; $(".pf-bar").hidden = false; }
+
+function openAppForm(a) {
+  if (!state.schema.live) { $("#drawer").hidden = true; toast("Hubungkan ke Google Sheet dulu supaya lamaran bisa disimpan."); openConnect(); return; }
+  const cols = state.schema.columns, today = isoDate(new Date());
+  const html = cols.map(c => {
+    const n = c.name, isCo = COLS.company.test(n), isRole = /^posisi/i.test(n);
+    let v = a ? a.raw[n] ?? "" : "";
+    if (c.date) v = a ? isoDate(parseDate(v)) : (/tanggal|update/i.test(n) ? today : "");
+    if (!a && /^status/i.test(n) && c.options?.includes("Terkirim")) v = "Terkirim";
+    return field(n, v, { options: c.options, type: c.date ? "date" : /link/i.test(n) ? "url" : "text", required: isCo || isRole,
+      long: /catatan/i.test(n), wide: /catatan|link|dokumen/i.test(n), list: /posisi/i.test(n) ? "roleList" : "",
+      placeholder: /dokumen/i.test(n) ? "CV, Surat Lamaran, Portofolio" : "" });
+  }).join("");
+  const roles = suggestRoles(state.apps, state.profile).map(x => `<option value="${esc(x.r)}">`).join("");
+  $("#drawerBody").innerHTML = `<p class="muted small">${a ? "Ubah lamaran" : "Lamaran baru"}</p><h3 id="dTitle">${a ? esc(a.company) : "Tambah lamaran"}</h3>
+    <form class="profile app-form" id="appForm">${html}<datalist id="roleList">${roles}</datalist>
+    <div class="wide form-actions"><button class="btn-pill dark" type="submit">${a ? "Simpan perubahan" : "Simpan lamaran"}</button>
+    ${a ? `<button class="btn-ghost dark danger" type="button" id="delApp">Hapus</button>` : ""}</div></form>`;
+  $("#drawer").hidden = false;
+  const f = $("#appForm"); $("input", f)?.focus();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const vals = formValues(f);
+    const stCol = cols.find(c => /^status/i.test(c.name))?.name, upCol = cols.find(c => c.date && /update/i.test(c.name))?.name;
+    if (a && stCol && upCol && vals[stCol] !== a.raw[stCol] && vals[upCol] === isoDate(parseDate(a.raw[upCol]))) vals[upCol] = today;
+    const ok = await submitWith(e.submitter || $("button[type=submit]", f), () => apiPost({ action: "saveApp", row: a ? a.row : 0, expect: a ? a.raw[a.companyCol] : null, values: vals }));
+    if (ok) { $("#drawer").hidden = true; toast(a ? "Lamaran diperbarui ✦" : "Lamaran tersimpan ✦"); await sync(false); }
+  };
+  if (a) $("#delApp").onclick = async e => {
+    if (!confirm(`Hapus lamaran ke ${a.company}? Baris ini akan dihapus dari Google Sheet.`)) return;
+    const ok = await submitWith(e.currentTarget, () => apiPost({ action: "deleteApp", row: a.row, expect: a.raw[a.companyCol] }));
+    if (ok) { $("#drawer").hidden = true; toast("Lamaran dihapus"); await sync(false); }
+  };
 }
 
 /* ---------- Visual & animasi ---------- */
@@ -577,14 +733,15 @@ async function loadFeed() {
 async function sync(showToast) {
   $("#refreshBtn").textContent = "↻ Memuat…";
   try {
-    const [{ profile, apps }] = await Promise.all([fetchAll(state.sheet), loadFeed()]);
-    state.apps = apps; state.profile = { weekly: 10, ...profile };
+    const [{ profile, apps, schema, sheetUrl }] = await Promise.all([fetchAll(state), loadFeed()]);
+    state.apps = apps; state.profile = { weekly: 10, ...profile }; state.schema = schema;
+    if (sheetUrl && !new URLSearchParams(location.search).get("sheet")) state.sheet = sheetUrl;
     renderAll();
     $("#syncStamp").textContent = `Sinkron ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`;
     if (showToast) toast(`✦ ${apps.length} lamaran & profil disinkronkan`);
   } catch (err) {
     console.error(err);
-    state.apps = []; renderAll();
+    state.apps = []; state.schema = { profile: [], columns: [], live: false }; renderAll();
     $("#heroLede").textContent = err.message; toast(err.message);
   } finally { $("#refreshBtn").textContent = "↻ Sinkron"; }
 }
@@ -607,16 +764,28 @@ function bind() {
   $("#fSource").onchange = () => { state.feedShown = 12; renderFeed(); };
   $("#fMin").onchange = () => { state.feedShown = 12; renderFeed(); };
   $("#moreJobs").onclick = () => { state.feedShown += 12; renderFeed(); };
-  $("#profileForm").onsubmit = e => {
-    e.preventDefault();
-    state.sheet = String(new FormData(e.target).get("sheet") || "").trim() || DEFAULT_SHEET;
-    localStorage.setItem(STORE, JSON.stringify({ sheet: state.sheet }));
+  $("#addApp").onclick = () => openAppForm(null);
+  $("#editProfileBtn").onclick = openProfileForm;
+  const connect = (api, extra = {}) => {
+    state.api = String(api || "").trim(); Object.assign(state, extra); saveConn();
     history.replaceState(null, "", location.pathname + location.hash);
-    state.role = null; sync(true);
+    state.role = null; return sync(true);
   };
-  $("#resetBtn").onclick = () => { localStorage.removeItem(STORE); history.replaceState(null, "", location.pathname); state.sheet = loadSheetUrl(); sync(true); };
+  $("#connForm").onsubmit = e => {
+    e.preventDefault(); const v = formValues(e.target);
+    connect(v.api, { sheet: v.sheet || DEFAULT_SHEET, pin: v.pin });
+  };
+  $("#setupCard").onclick = async e => {
+    if (e.target.id !== "copyCode") return;
+    try { const code = await (await fetch("apps-script/Code.gs", { cache: "no-store" })).text(); await navigator.clipboard.writeText(code); toast("Kode disalin ✦ Tempel di Apps Script"); }
+    catch { window.open(SCRIPT_URL, "_blank", "noopener"); }
+  };
+  $("#setupCard").onsubmit = e => { if (e.target.id === "quickConn") { e.preventDefault(); connect(formValues(e.target).api); } };
+  $("#resetBtn").onclick = () => { localStorage.removeItem(STORE); history.replaceState(null, "", location.pathname); Object.assign(state, loadConn()); sync(true); };
   $("#shareBtn").onclick = async () => {
-    const { id } = sheetParts(state.sheet), url = `${location.origin}${location.pathname}${id && state.sheet !== DEFAULT_SHEET ? `?sheet=${id}` : ""}`;
+    const { id } = sheetParts(state.sheet), qs = new URLSearchParams();
+    if (state.api && state.api !== DEFAULT_API) qs.set("api", state.api); else if (id && state.sheet !== DEFAULT_SHEET) qs.set("sheet", id);
+    const url = `${location.origin}${location.pathname}${qs.toString() ? "?" + qs : ""}`;
     try { await navigator.clipboard.writeText(url); toast("Link berbagi disalin ✦"); } catch { prompt("Salin link ini:", url); }
   };
 }

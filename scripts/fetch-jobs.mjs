@@ -26,11 +26,24 @@ function parseCSV(t) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
+async function apiUrl() {
+  if (process.env.API_URL) return process.env.API_URL;
+  try { return ((await readFile(new URL("../config.js", import.meta.url), "utf8")).match(/api:\s*"([^"]*)"/) || [])[1] || ""; } catch { return ""; }
+}
 async function readProfile() {
-  const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=Profil`);
-  const txt = await r.text();
-  if (!r.ok || /^\s*</.test(txt)) throw new Error("Tab Profil tidak bisa dibaca (sheet harus bisa dilihat siapa saja yang punya link).");
-  const get = re => (parseCSV(txt).find(row => re.test(row[0] || "")) || [])[1]?.trim() || "";
+  let rows;
+  const api = await apiUrl();
+  if (api) {
+    const j = await (await fetch(`${api}${api.includes("?") ? "&" : "?"}action=read`)).json();
+    if (!j.ok) throw new Error(`Apps Script: ${j.error}`);
+    rows = j.profile.map(f => [f.label, f.value]);
+  } else {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=Profil`);
+    const txt = await r.text();
+    if (!r.ok || /^\s*</.test(txt)) throw new Error("Profil tidak bisa dibaca: isi URL Apps Script di config.js, atau buka akses sheet ke siapa saja yang punya link.");
+    rows = parseCSV(txt);
+  }
+  const get = re => (rows.find(row => re.test(row[0] || "")) || [])[1]?.trim() || "";
   return {
     location: get(/lokasi/i), roles: get(/target posisi/i), major: get(/jurusan/i), eduLevel: get(/pendidikan terakhir/i),
     level: get(/level pengalaman/i), workMode: get(/sistem kerja/i), skills: get(/skill/i), about: get(/deskripsi diri/i)

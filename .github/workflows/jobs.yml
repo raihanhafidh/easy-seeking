@@ -25,6 +25,7 @@ jobs:
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
           JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
           SHEET_ID: ${{ vars.SHEET_ID }}
+          API_URL: ${{ vars.API_URL }}
         run: node scripts/fetch-jobs.mjs
       - name: Simpan ke repo
         run: |

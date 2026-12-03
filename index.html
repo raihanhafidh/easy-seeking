@@ -121,7 +121,7 @@
         <input type="search" id="q" placeholder="Cari perusahaan atau posisi…" aria-label="Cari">
         <select id="fStatus" aria-label="Filter status"><option value="">Semua status</option></select>
         <select id="fChannel" aria-label="Filter sumber lowongan"><option value="">Semua sumber</option></select>
-        <a class="btn-pill dark" id="openSheet" target="_blank" rel="noopener">+ Tambah di Sheet</a>
+        <button class="btn-pill dark" id="addApp" type="button">+ Tambah lamaran</button>
       </div>
       <div class="table-wrap reveal">
         <table class="tbl">
@@ -160,24 +160,32 @@
 
     <!-- VI -->
     <section class="chapter" id="profil">
-      <header class="chap-head reveal"><i>VI</i><h2>Profil</h2><p class="serif-md">Dibaca dari tab Profil di Google Sheet. Ubah di sheet, lalu tekan Sinkron.</p></header>
+      <header class="chap-head reveal"><i>VI</i><h2>Profil</h2><p class="serif-md">Isi dan ubah profilmu langsung di sini. Semua tersimpan otomatis ke Google Sheet.</p></header>
+      <div class="setup card reveal" id="setupCard" hidden></div>
       <div class="profile-view reveal" id="profileView"></div>
-      <form class="profile card reveal" id="profileForm">
-        <label class="wide">Link Google Sheet tracker<input name="sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
-        <div class="wide form-actions">
-          <button class="btn-pill dark" type="submit">Pakai sheet ini & sinkron</button>
-          <a class="btn-ghost dark" id="editProfile" target="_blank" rel="noopener">Edit profil di Sheet ↗</a>
-          <a class="btn-ghost dark" id="copyTemplate" target="_blank" rel="noopener">Buat salinan template ↗</a>
-          <button class="btn-ghost dark" type="button" id="shareBtn">Salin link berbagi</button>
-          <button class="btn-ghost dark" type="button" id="resetBtn">Reset</button>
-        </div>
-        <p class="wide muted small">Pengguna lain: klik <b>Buat salinan template</b>, isi tab Profil & Lamaran, atur berbagi ke <b>“Siapa saja yang memiliki link dapat melihat”</b>, lalu tempel link-nya di atas. Link sheet tersimpan di browser ini saja.</p>
-      </form>
+      <div class="pf-bar reveal"><button class="btn-pill dark" type="button" id="editProfileBtn">✎ Edit profil</button><span class="muted small" id="pfNote"></span></div>
+      <form class="profile card edit-form" id="profileEdit" hidden></form>
+
+      <details class="conn reveal" id="connBox">
+        <summary>Koneksi Google Sheet</summary>
+        <form class="profile card" id="connForm">
+          <label class="wide">URL Apps Script (web app)<small>Berakhiran /exec. Dipakai untuk membaca dan menyimpan data.</small><input name="api" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+          <label>PIN<small>Diminta sekali, lalu diingat di browser ini.</small><input name="pin" type="password" autocomplete="off"></label>
+          <label>Link Google Sheet<small>Untuk tombol “Buka sheet”.</small><input name="sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+          <div class="wide form-actions">
+            <button class="btn-pill dark" type="submit">Simpan & sinkron</button>
+            <a class="btn-ghost dark" id="openSheet" target="_blank" rel="noopener">Buka sheet ↗</a>
+            <a class="btn-ghost dark" id="copyTemplate" target="_blank" rel="noopener">Salinan template ↗</a>
+            <button class="btn-ghost dark" type="button" id="shareBtn">Salin link berbagi</button>
+            <button class="btn-ghost dark" type="button" id="resetBtn">Reset</button>
+          </div>
+        </form>
+      </details>
     </section>
 
     <footer class="foot">
       <p class="mega-foot">Keep<br><em>seeking.</em></p>
-      <p class="muted small">Easy Seeking · data dibaca langsung dari Google Sheet, tidak disimpan di server mana pun.</p>
+      <p class="muted small">Easy Seeking · data tersimpan di Google Sheet milikmu, tidak di server lain.</p>
     </footer>
   </div>
 </main>
@@ -191,6 +199,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+<script src="config.js"></script>
 <script src="match.js"></script>
 <script src="app.js"></script>
 </body>
