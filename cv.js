@@ -130,11 +130,37 @@ function lint(cv, g) {
     const miss = Object.keys(freq).filter(t => freq[t] > 1 && !have.has(t)).sort((a, b) => freq[b] - freq[a]).slice(0, 8);
     if (miss.length) add("low", "Lowongan", `Kata kunci yang sering muncul di lowongan tapi belum ada di CV: ${miss.join(", ")}. Tambahkan hanya yang benar-benar kamu kuasai.`);
   }
-  const pen = { hi: 9, mid: 4, low: 1.5 };
-  const score = Math.max(0, Math.round(100 - out.reduce((a, x) => a + pen[x.lv], 0)));
+  const score = scoreCv(cv, roleList.map(r => r[1]), words);
   const rank = { hi: 0, mid: 1, low: 2 };
   out.sort((a, b) => rank[a.lv] - rank[b.lv] || (b.where === "Lowongan") - (a.where === "Lowongan"));
   return { score, items: out };
+}
+
+// Skor dibangun dari nol: poin bertambah saat bagian CV terisi (60) dan saat isinya kuat (40).
+function scoreCv(cv, roles, words) {
+  const c = cv.contact, has = v => !!String(v || "").trim();
+  const bullets = roles.flatMap(x => x.bullets), nb = bullets.length;
+  let pts = 0;
+  pts += has(cv.name) ? 3 : 0;
+  pts += has(cv.headline) ? 4 : 0;
+  pts += (has(c.email) ? 2.5 : 0) + (has(c.phone) ? 2.5 : 0) + (has(c.location) ? 2 : 0);
+  pts += Math.min(words, 30) / 30 * 8;
+  pts += roles.some(x => has(x.title) && has(x.org)) ? 8 : 0;
+  pts += roles.length && roles.every(x => has(x.start) || has(x.end)) ? 5 : 0;
+  pts += Math.min(nb, 6) / 6 * 10;
+  pts += cv.education.some(e => has(e.school) && has(e.degree)) ? 6 : cv.education.some(e => has(e.school) || has(e.degree)) ? 3 : 0;
+  pts += Math.min(cv.skills.filter(x => has(x.items)).length, 2) / 2 * 6;
+  pts += cv.certs.some(x => has(x.name)) ? 3 : 0;
+  if (nb) {
+    const w = Math.min(nb, 4) / 4; // kualitas baru dihitung penuh setelah ada ±4 poin
+    pts += bullets.filter(b => !WEAK.test(b) && !HEDGE.test(b)).length / nb * 12 * w;
+    pts += bullets.filter(b => NUM.test(b)).length / nb * 12 * w;
+    pts += bullets.every(b => !/\[NEED/i.test(b)) ? 4 * w : 0;
+  }
+  const text = [cv.summary, ...bullets].join(" ");
+  if (has(text)) pts += Math.max(0, 8 - (text.match(new RegExp(FLUFF.source, "gi")) || []).length * 3 - (TELLS.test(text) ? 3 : 0)) * Math.min(1, (words + nb * 10) / 60);
+  if (words >= 20 && words <= 75) pts += 4;
+  return Math.max(0, Math.min(100, Math.round(pts)));
 }
 
 /* ---------- Pratinjau CV (ATS, satu kolom) ---------- */
