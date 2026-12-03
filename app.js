@@ -821,11 +821,21 @@ function lockBusy(on) {
   f.classList.toggle("busy", on); f.elements.pin.disabled = on; b.disabled = on;
   b.innerHTML = on ? `<span class="spin" aria-hidden="true"></span>Memverifikasi PIN…` : "Buka dashboard";
 }
+// PIN salah: kotak bergetar, kolom PIN memerah sebentar, HP ikut bergetar (jika didukung)
+function pinError(f) {
+  f.classList.remove("wrong"); void f.offsetWidth; f.classList.add("wrong");
+  f.animate([
+    { transform: "translateX(0)" }, { transform: "translateX(-14px)" }, { transform: "translateX(12px)" },
+    { transform: "translateX(-9px)" }, { transform: "translateX(6px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }
+  ], { duration: 520, easing: "cubic-bezier(.36,.07,.19,.97)" });
+  navigator.vibrate?.([60, 40, 60]);
+  clearTimeout(f._w); f._w = setTimeout(() => f.classList.remove("wrong"), 1600);
+}
 function showLock(msg = "") {
   const l = $("#lock"), f = $("#lockForm");
   lockBusy(false); l.classList.remove("ok", "out"); l.hidden = false;
   $("#lockErr").textContent = msg;
-  if (msg) { f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+  if (msg) pinError(f);
   const i = f.elements.pin; i.value = ""; setTimeout(() => i.focus(), 50);
   lenis && lenis.stop();
 }

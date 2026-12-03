@@ -331,7 +331,6 @@ button:disabled{opacity:.55;cursor:progress}
 .btn-pill.busy,.btn-ghost.busy{cursor:progress}
 .lock-card{position:relative;overflow:hidden}
 .lock-card.busy input{opacity:.6}
-.lock-card.shake{animation:shake .4s}
 .lock-card button[type=submit]{display:inline-flex;align-items:center;justify-content:center}
 .lock-ok{position:absolute;inset:0;background:var(--bone);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .25s}
 .lock-ok svg{width:64px;height:64px;fill:none;stroke:var(--violet);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -358,7 +357,7 @@ button:disabled{opacity:.55;cursor:progress}
 .toast.t-err{border-color:rgba(255,138,128,.4)}
 .toast .star{color:var(--gold);font-size:18px;flex:none}
 .toast .spin{margin:0;width:18px;height:18px;color:var(--gold)}
-@media (prefers-reduced-motion:reduce){.spin{animation-duration:1.6s}.lock-card.shake{animation:none}.lock-ok circle,.lock-ok path,.toast svg circle,.toast svg path{stroke-dashoffset:0!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:1.6s}.lock-ok circle,.lock-ok path,.toast svg circle,.toast svg path{stroke-dashoffset:0!important;animation:none!important}}
 
 /* v6: header menyingkir saat menggulir */
 /* muncul: turun + fade in (ease-out lembut); hilang: naik + fade out (lebih pelan) */
@@ -370,3 +369,8 @@ button:disabled{opacity:.55;cursor:progress}
 .topbar.tucked>nav{transition-delay:0s}
 .topbar.tucked>.brand{transition-delay:.06s}
 @media (prefers-reduced-motion:reduce){.topbar,.topbar>*{transition:opacity .4s!important}.topbar.tucked,.topbar.tucked>*{transform:none}}
+
+/* PIN salah */
+.lock-card input{transition:border-color .3s,box-shadow .3s,background-color .3s}
+.lock-card.wrong input{border-color:#d93025;box-shadow:0 0 0 3px rgba(217,48,37,.18);background:#fff5f4}
+.lock-card.wrong .lock-err{animation:pop .3s ease-out}
