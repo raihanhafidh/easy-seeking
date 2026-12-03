@@ -95,7 +95,8 @@
     <section class="chapter" id="pipeline">
       <header class="chap-head reveal"><i>II</i><h2>Pipeline</h2><p class="serif-md">Dari lamaran terkirim sampai offer — di mana kamu sekarang.</p></header>
       <div class="funnel reveal" id="funnel"></div>
-      <div class="grid-3">
+      <div class="grid-4">
+        <article class="card reveal"><h3>Sumber lowongan</h3><div id="sourceChart" class="hbars"></div></article>
         <article class="card reveal"><h3>Cara melamar</h3><div id="channelChart" class="hbars"></div></article>
         <article class="card reveal"><h3>Bidang posisi</h3><div id="clusterChart" class="hbars"></div></article>
         <article class="card reveal"><h3>Dokumen yang diminta</h3><div id="docChart" class="hbars"></div></article>
@@ -119,14 +120,14 @@
       <div class="toolbar reveal">
         <input type="search" id="q" placeholder="Cari perusahaan atau posisi…" aria-label="Cari">
         <select id="fStatus" aria-label="Filter status"><option value="">Semua status</option></select>
-        <select id="fChannel" aria-label="Filter cara melamar"><option value="">Semua cara</option></select>
+        <select id="fChannel" aria-label="Filter sumber lowongan"><option value="">Semua sumber</option></select>
         <a class="btn-pill dark" id="openSheet" target="_blank" rel="noopener">+ Tambah di Sheet</a>
       </div>
       <div class="table-wrap reveal">
         <table class="tbl">
           <thead><tr>
             <th data-k="company">Perusahaan</th><th data-k="role">Posisi</th><th data-k="cluster">Bidang</th>
-            <th data-k="channel">Cara</th><th data-k="status">Status</th><th data-k="date">Tanggal</th><th data-k="age">Umur</th>
+            <th data-k="source">Sumber</th><th data-k="status">Status</th><th data-k="date">Tanggal</th><th data-k="age">Umur</th>
           </tr></thead>
           <tbody id="rows"></tbody>
         </table>
@@ -136,30 +137,41 @@
 
     <!-- V -->
     <section class="chapter" id="lowongan">
-      <header class="chap-head reveal"><i>V</i><h2>Lowongan<br><em>untukmu</em></h2><p class="serif-md">Pencarian live di portal kerja, disusun dari profil dan pola lamaranmu.</p></header>
+      <header class="chap-head reveal"><i>V</i><h2>Lowongan<br><em>untukmu</em></h2><p class="serif-md">Lowongan terbaru dari LinkedIn, Glints, Indeed, JobStreet dan lainnya, dicocokkan dengan profil, pendidikan, dan deskripsi dirimu.</p></header>
+
+      <article class="card edu reveal" id="eduCard"></article>
+
+      <div class="feed-head reveal">
+        <h3 class="sub">Paling cocok buatmu</h3>
+        <div class="feed-tools">
+          <select id="fSource" aria-label="Filter portal"><option value="">Semua portal</option></select>
+          <select id="fMin" aria-label="Kecocokan minimal"><option value="0">Semua kecocokan</option><option value="40" selected>Cocok ≥ 40%</option><option value="60">Cocok ≥ 60%</option></select>
+        </div>
+      </div>
+      <p class="muted small feed-meta" id="feedMeta"></p>
+      <div class="feed" id="feed"></div>
+      <button class="btn-ghost dark more" id="moreJobs" type="button" hidden>Tampilkan lebih banyak</button>
+
+      <h3 class="sub reveal" style="margin-top:56px">Cari langsung di portal</h3>
       <div class="chips reveal" id="roleChips"></div>
       <div class="jobs" id="jobs"></div>
-      <p class="note">Tautan membuka hasil pencarian terbaru di masing-masing portal (difilter ke lowongan terbaru bila portal mendukung). Ubah target posisi & lokasi di Profil.</p>
+      <p class="note">Tautan membuka hasil pencarian 7 hari terakhir di tiap portal. Posisi bertanda ✦ disarankan dari jurusan atau pola lamaranmu.</p>
     </section>
 
     <!-- VI -->
     <section class="chapter" id="profil">
-      <header class="chap-head reveal"><i>VI</i><h2>Profil</h2><p class="serif-md">Atur profil & sumber data. Tersimpan di perangkat ini saja.</p></header>
+      <header class="chap-head reveal"><i>VI</i><h2>Profil</h2><p class="serif-md">Dibaca dari tab Profil di Google Sheet. Ubah di sheet, lalu tekan Sinkron.</p></header>
+      <div class="profile-view reveal" id="profileView"></div>
       <form class="profile card reveal" id="profileForm">
-        <label>Nama panggilan<input name="name" placeholder="mis. Nadia"></label>
-        <label>Lokasi target<input name="location" placeholder="mis. Yogyakarta"></label>
-        <label class="wide">Target posisi <small>(pisahkan dengan koma)</small><input name="roles" placeholder="Admin, Customer Service, Content Creator"></label>
-        <label class="wide">Skill utama <small>(pisahkan dengan koma)</small><input name="skills" placeholder="Microsoft Excel, Canva, Komunikasi"></label>
-        <label>Level pengalaman
-          <select name="level"><option value="fresh">Fresh graduate</option><option value="junior">1–2 tahun</option><option value="mid">3–5 tahun</option></select></label>
-        <label>Target lamaran / minggu<input name="weekly" type="number" min="1" max="100"></label>
         <label class="wide">Link Google Sheet tracker<input name="sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
         <div class="wide form-actions">
-          <button class="btn-pill dark" type="submit">Simpan & sinkron</button>
+          <button class="btn-pill dark" type="submit">Pakai sheet ini & sinkron</button>
+          <a class="btn-ghost dark" id="editProfile" target="_blank" rel="noopener">Edit profil di Sheet ↗</a>
+          <a class="btn-ghost dark" id="copyTemplate" target="_blank" rel="noopener">Buat salinan template ↗</a>
           <button class="btn-ghost dark" type="button" id="shareBtn">Salin link berbagi</button>
           <button class="btn-ghost dark" type="button" id="resetBtn">Reset</button>
         </div>
-        <p class="wide muted small">Sheet harus disetel <b>“Siapa saja yang memiliki link dapat melihat”</b>. Kolom yang dikenali: Nama Perusahaan, Posisi, Dokumen, Cara melamar, Keterangan/Status, Tanggal Daftar (opsional: Lokasi, Catatan). Status yang dikenali: Done/Terkirim, Tes, Interview HR, Interview User, Offer, Diterima, Ditolak.</p>
+        <p class="wide muted small">Pengguna lain: klik <b>Buat salinan template</b>, isi tab Profil & Lamaran, atur berbagi ke <b>“Siapa saja yang memiliki link dapat melihat”</b>, lalu tempel link-nya di atas. Link sheet tersimpan di browser ini saja.</p>
       </form>
     </section>
 
@@ -179,6 +191,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+<script src="match.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

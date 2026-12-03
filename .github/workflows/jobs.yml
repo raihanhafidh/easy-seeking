@@ -1,0 +1,34 @@
+name: Update lowongan
+
+on:
+  schedule:
+    - cron: "15 */8 * * *"   # setiap 8 jam
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-jobs
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Ambil lowongan terbaru
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
+          SHEET_ID: ${{ vars.SHEET_ID }}
+        run: node scripts/fetch-jobs.mjs
+      - name: Simpan ke repo
+        run: |
+          git config user.name "easy-seeking-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/jobs.json
+          git diff --cached --quiet || (git commit -m "Update lowongan $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
