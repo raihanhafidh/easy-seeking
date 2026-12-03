@@ -56,7 +56,7 @@ const clean = s => String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
 const idOf = j => (j.url || `${j.company}|${j.title}`).toLowerCase().replace(/[?#].*$/, "");
 
 async function jsearch(role, loc, fresh) {
-  const q = new URLSearchParams({ query: `${role}${fresh ? " fresh graduate" : ""} in ${loc}`, page: "1", num_pages: "1", country: "id", date_posted: "week" });
+  const q = new URLSearchParams({ query: `${role}${fresh ? " fresh graduate" : ""} in ${loc}`, page: "1", num_pages: "1", country: "id", language: "id", date_posted: "month" });
   const headers = { "x-rapidapi-key": process.env.RAPIDAPI_KEY, "x-rapidapi-host": "jsearch.p.rapidapi.com" };
   let r;
   for (const path of ["search-v2", "search"]) { // JSearch pernah mengganti nama endpoint
