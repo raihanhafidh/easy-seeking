@@ -359,3 +359,8 @@ button:disabled{opacity:.55;cursor:progress}
 .toast .star{color:var(--gold);font-size:18px;flex:none}
 .toast .spin{margin:0;width:18px;height:18px;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:1.6s}.lock-card.shake{animation:none}.lock-ok circle,.lock-ok path,.toast svg circle,.toast svg path{stroke-dashoffset:0!important;animation:none!important}}
+
+/* v6: header menyingkir saat menggulir */
+.topbar{transition:transform .7s var(--ease),opacity .6s var(--ease);will-change:transform}
+.topbar.tucked{transform:translate3d(0,-110%,0);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.topbar{transition:opacity .3s}.topbar.tucked{transform:none}}

@@ -684,6 +684,33 @@ function stars() {
   };
   requestAnimationFrame(draw);
 }
+/* Header: sembunyi ke atas setelah section pertama, muncul lagi saat kursor ke atas layar
+   (perangkat sentuh: saat menggulir ke atas). */
+const header = { past: false, near: false, up: false, lastY: 0, timer: 0 };
+const touchOnly = matchMedia("(hover: none)").matches;
+function headerApply() {
+  const bar = $(".topbar");
+  bar.classList.toggle("tucked", header.past && !header.near && !header.up && !bar.matches(":focus-within"));
+}
+function headerOnScroll(y, introH) {
+  header.past = y > introH * .9;
+  if (touchOnly) { const d = y - header.lastY; if (Math.abs(d) > 6) header.up = d < 0; }
+  header.lastY = y;
+  headerApply();
+}
+function headerHover() {
+  if (touchOnly) return;
+  const bar = $(".topbar");
+  const setNear = v => {
+    clearTimeout(header.timer);
+    if (v) { header.near = true; headerApply(); }
+    else header.timer = setTimeout(() => { header.near = false; headerApply(); }, 450); // jeda supaya tidak berkedip
+  };
+  addEventListener("mousemove", e => setNear(e.clientY < (header.near ? bar.offsetHeight + 24 : 70)), { passive: true });
+  document.addEventListener("mouseleave", e => setNear(e.clientY <= 0));
+  bar.addEventListener("focusin", headerApply); bar.addEventListener("focusout", () => setTimeout(headerApply));
+}
+
 function introScroll() {
   const intro = $("#intro"), mega = $("#mega"), geo = $(".geo"), idx = $(".index"), frame = $("#frame"), hint = $(".scroll-hint"), kicker = $(".kicker");
   const chapters = $$(".chapter"), links = $$(".index li a");
@@ -701,6 +728,7 @@ function introScroll() {
       geo.style.opacity = (1 - k * .9).toFixed(3);
     }
     hint.style.opacity = y > 20 ? 0 : .6;
+    headerOnScroll(y, h);
     idx.classList.toggle("on", y > h * .6);
     let cur = null; for (const s of chapters) if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id;
     links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
@@ -861,7 +889,7 @@ function bind() {
 function init() {
   const d = new Date(); $("#edition").textContent = `Edisi ${d.toLocaleDateString("id-ID", { month: "long" })} ’${String(d.getFullYear()).slice(2)}`;
   if (CONN.fromLink) { saveConn(); history.replaceState(null, "", location.pathname + location.hash); }
-  tear(); stars(); smoothScroll(); introScroll(); bind(); observeReveals();
+  tear(); stars(); smoothScroll(); headerHover(); introScroll(); bind(); observeReveals();
   $$(".chap-head h2, .serif-xl").forEach(h => h.classList.add("reveal"));
   sync(false);
 }
