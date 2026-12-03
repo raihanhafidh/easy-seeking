@@ -57,9 +57,15 @@ const idOf = j => (j.url || `${j.company}|${j.title}`).toLowerCase().replace(/[?
 
 async function jsearch(role, loc, fresh) {
   const q = new URLSearchParams({ query: `${role}${fresh ? " fresh graduate" : ""} in ${loc}`, page: "1", num_pages: "1", country: "id", date_posted: "week" });
-  const r = await fetch(`https://jsearch.p.rapidapi.com/search?${q}`, { headers: { "x-rapidapi-key": process.env.RAPIDAPI_KEY, "x-rapidapi-host": "jsearch.p.rapidapi.com" } });
+  const headers = { "x-rapidapi-key": process.env.RAPIDAPI_KEY, "x-rapidapi-host": "jsearch.p.rapidapi.com" };
+  let r;
+  for (const path of ["search-v2", "search"]) { // JSearch pernah mengganti nama endpoint
+    r = await fetch(`https://jsearch.p.rapidapi.com/${path}?${q}`, { headers });
+    if (r.status !== 404) break;
+  }
   if (!r.ok) throw new Error(`JSearch ${r.status} ${(await r.text()).slice(0, 160)}`);
-  const { data = [] } = await r.json();
+  const body = await r.json();
+  const data = Array.isArray(body.data) ? body.data : body.data?.jobs || body.jobs || [];
   return data.map(j => ({
     title: j.job_title, company: j.employer_name, location: [j.job_city, j.job_state].filter(Boolean).join(", ") || j.job_country,
     url: j.job_apply_link || j.job_google_link, source: "JSearch", via: j.job_publisher || "Google Jobs",
