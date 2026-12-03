@@ -321,3 +321,41 @@ button:disabled{opacity:.55;cursor:progress}
 .lock-card input:focus{outline:2px solid var(--violet);outline-offset:1px}
 .lock-card .lock-err{min-height:1.2em;color:#b3261e;opacity:1;font-size:14px}
 .lock-card .linkish{font-size:13px;color:var(--ink);opacity:.6;margin-top:4px}
+
+/* v5: loading PIN & notifikasi simpan */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.spin{display:inline-block;width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:8px;flex:none}
+.btn-pill.busy,.btn-ghost.busy{cursor:progress}
+.lock-card{position:relative;overflow:hidden}
+.lock-card.busy input{opacity:.6}
+.lock-card.shake{animation:shake .4s}
+.lock-card button[type=submit]{display:inline-flex;align-items:center;justify-content:center}
+.lock-ok{position:absolute;inset:0;background:var(--bone);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .25s}
+.lock-ok svg{width:64px;height:64px;fill:none;stroke:var(--violet);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lock-ok circle{stroke-dasharray:145;stroke-dashoffset:145}
+.lock-ok path{stroke-dasharray:40;stroke-dashoffset:40}
+.lock-ok b{font-family:var(--serif);font-weight:400;font-size:30px}
+.lock-ok span{font-size:14px;opacity:.6}
+.lock.ok .lock-ok{opacity:1}
+.lock.ok .lock-ok circle{animation:draw .45s ease-out forwards}
+.lock.ok .lock-ok path{animation:draw .3s .35s ease-out forwards}
+.lock{transition:opacity .4s}
+.lock.out{opacity:0}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 20px 12px 14px;border-radius:14px;max-width:min(440px,calc(100vw - 32px));box-shadow:0 14px 40px rgba(0,0,0,.35);text-align:left}
+.toast div{display:grid;gap:2px;line-height:1.3}
+.toast b{font-weight:600;font-size:14px}
+.toast small{font-size:12.5px;opacity:.7}
+.toast svg{width:24px;height:24px;flex:none;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.toast.t-ok svg{stroke:#7be0a0}
+.toast.t-ok svg circle{stroke-dasharray:63;stroke-dashoffset:63}
+.toast.t-ok svg path{stroke-dasharray:16;stroke-dashoffset:16}
+.toast.t-ok.show svg circle{animation:draw .4s .15s ease-out forwards}
+.toast.t-ok.show svg path{animation:draw .25s .45s ease-out forwards}
+.toast.t-err svg{stroke:#ff8a80}
+.toast.t-err{border-color:rgba(255,138,128,.4)}
+.toast .star{color:var(--gold);font-size:18px;flex:none}
+.toast .spin{margin:0;width:18px;height:18px;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:1.6s}.lock-card.shake{animation:none}.lock-ok circle,.lock-ok path,.toast svg circle,.toast svg path{stroke-dashoffset:0!important;animation:none!important}}

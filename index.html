@@ -205,9 +205,10 @@
     <p class="lock-err" id="lockErr" role="alert"></p>
     <button class="btn-pill dark" type="submit">Buka dashboard</button>
     <button class="linkish" type="button" id="lockSwitch">Bukan dashboard-mu? Keluar</button>
+    <div class="lock-ok" role="status"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-15"/></svg><b>PIN benar</b><span>Membuka dashboard…</span></div>
   </form>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
 <script src="config.js"></script>

@@ -597,11 +597,13 @@ function formValues(form) {
   $$("input[name],select[name],textarea[name]", form).forEach(el => { out[el.name] = el.value.trim(); });
   return out;
 }
-async function submitWith(btn, fn) {
-  const label = btn.textContent; btn.disabled = true; btn.textContent = "Menyimpan…";
+async function submitWith(btn, fn, busy = "Menyimpan…") {
+  const label = btn.innerHTML; btn.disabled = true; btn.classList.add("busy");
+  btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${busy}`;
+  toast(`${busy.replace("…", "")} ke Google Sheet…`, "load");
   try { await fn(); return true; }
-  catch (e) { toast(e.message); return false; }
-  finally { btn.disabled = false; btn.textContent = label; }
+  catch (e) { if (!e.locked) toast("Gagal menyimpan", "err", e.message); else $("#toast").classList.remove("show"); return false; }
+  finally { btn.disabled = false; btn.classList.remove("busy"); btn.innerHTML = label; }
 }
 
 function openProfileForm() {
@@ -620,7 +622,7 @@ function openProfileForm() {
     state.schema.profile.forEach(x => { if ((vals[x.label] ?? "") !== (x.value ?? "")) changed[x.label] = vals[x.label]; });
     if (!Object.keys(changed).length) { closeProfileForm(); return; }
     const ok = await submitWith(e.submitter || $("button[type=submit]", f), () => apiPost({ action: "saveProfile", values: changed }));
-    if (ok) { closeProfileForm(); toast("Profil tersimpan ✦"); state.role = null; await sync(false); }
+    if (ok) { closeProfileForm(); toast("Profil tersimpan", "ok", `${Object.keys(changed).length} data diperbarui di Google Sheet`); state.role = null; await sync(false); }
   };
   const first = $("input,select,textarea", f); first && first.focus({ preventScroll: true });
 }
@@ -651,12 +653,12 @@ function openAppForm(a) {
     const stCol = cols.find(c => /^status/i.test(c.name))?.name, upCol = cols.find(c => c.date && /update/i.test(c.name))?.name;
     if (a && stCol && upCol && vals[stCol] !== a.raw[stCol] && vals[upCol] === isoDate(parseDate(a.raw[upCol]))) vals[upCol] = today;
     const ok = await submitWith(e.submitter || $("button[type=submit]", f), () => apiPost({ action: "saveApp", row: a ? a.row : 0, expect: a ? a.raw[a.companyCol] : null, values: vals }));
-    if (ok) { $("#drawer").hidden = true; toast(a ? "Lamaran diperbarui ✦" : "Lamaran tersimpan ✦"); await sync(false); }
+    if (ok) { $("#drawer").hidden = true; toast(a ? "Lamaran diperbarui" : "Lamaran tersimpan", "ok", `${vals[cols.find(c => COLS.company.test(c.name))?.name] || ""} · tersimpan di Google Sheet`); await sync(false); }
   };
   if (a) $("#delApp").onclick = async e => {
     if (!confirm(`Hapus lamaran ke ${a.company}? Baris ini akan dihapus dari Google Sheet.`)) return;
-    const ok = await submitWith(e.currentTarget, () => apiPost({ action: "deleteApp", row: a.row, expect: a.raw[a.companyCol] }));
-    if (ok) { $("#drawer").hidden = true; toast("Lamaran dihapus"); await sync(false); }
+    const ok = await submitWith(e.currentTarget, () => apiPost({ action: "deleteApp", row: a.row, expect: a.raw[a.companyCol] }), "Menghapus…");
+    if (ok) { $("#drawer").hidden = true; toast("Lamaran dihapus", "ok", `${a.company} dihapus dari Google Sheet`); await sync(false); }
   };
 }
 
@@ -732,7 +734,20 @@ function observeReveals() {
   revealIO = revealIO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); revealIO.unobserve(e.target); } }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
   $$(".reveal:not(.in)").forEach((el, i) => { el.style.transitionDelay = el.style.transitionDelay || `${(i % 4) * 70}ms`; revealIO.observe(el); });
 }
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3200); }
+const TOAST_ICON = {
+  ok: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>`,
+  err: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>`,
+  load: `<span class="spin" aria-hidden="true"></span>`,
+  info: `<span class="star" aria-hidden="true">✦</span>`
+};
+function toast(msg, type = "info", sub = "") {
+  const t = $("#toast");
+  t.className = `toast t-${type}`;
+  t.innerHTML = `${TOAST_ICON[type] || TOAST_ICON.info}<div><b>${esc(msg)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
+  void t.offsetWidth; t.classList.add("show");
+  clearTimeout(t._h);
+  if (type !== "load") t._h = setTimeout(() => t.classList.remove("show"), type === "err" ? 5200 : 3400);
+}
 
 /* ---------- Alur utama ---------- */
 async function feedId(api) {
@@ -755,25 +770,41 @@ async function sync(showToast) {
     const [{ profile, apps, schema, sheetUrl }] = await Promise.all([fetchAll(state), loadFeed()]);
     state.apps = apps; state.profile = { weekly: 10, ...profile }; state.schema = schema;
     if (sheetUrl) { state.sheet = sheetUrl; saveConn(); }
-    hideLock(); renderAll();
+    unlockDone(); renderAll();
     $("#syncStamp").textContent = `Sinkron ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`;
-    if (state.oldScript) toast("Apps Script-mu versi lama: data masih bisa dibaca tanpa PIN. Perbarui kodenya (lihat Profil → Koneksi).");
-    else if (showToast) toast(`✦ ${apps.length} lamaran & profil disinkronkan`);
+    if (state.oldScript) toast("Apps Script-mu versi lama", "err", "Data masih bisa dibaca tanpa PIN. Perbarui kodenya (lihat Profil → Koneksi).");
+    else if (showToast) toast("Data disinkronkan", "ok", `${apps.length} lamaran & profil terbaru`);
   } catch (err) {
     if (!err.locked && !err.welcome) console.error(err);
     state.apps = []; state.profile = { weekly: 10 }; state.feed = null; state.schema = { profile: [], columns: [], live: false }; renderAll();
     $("#heroLede").textContent = err.message;
     $("#syncStamp").textContent = err.locked ? "Terkunci" : "Belum terhubung";
     if (err.locked) showLock(state.lockTried ? err.message : "");
-    else if (!err.welcome) toast(err.message);
+    else if (!err.welcome) toast("Gagal memuat data", "err", err.message);
   } finally { $("#refreshBtn").textContent = "↻ Sinkron"; }
 }
+function lockBusy(on) {
+  const f = $("#lockForm"), b = $("button[type=submit]", f);
+  f.classList.toggle("busy", on); f.elements.pin.disabled = on; b.disabled = on;
+  b.innerHTML = on ? `<span class="spin" aria-hidden="true"></span>Memverifikasi PIN…` : "Buka dashboard";
+}
 function showLock(msg = "") {
-  const l = $("#lock"); l.hidden = false; $("#lockErr").textContent = msg;
-  const i = $("#lockForm").elements.pin; i.value = ""; setTimeout(() => i.focus(), 50);
+  const l = $("#lock"), f = $("#lockForm");
+  lockBusy(false); l.classList.remove("ok", "out"); l.hidden = false;
+  $("#lockErr").textContent = msg;
+  if (msg) { f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+  const i = f.elements.pin; i.value = ""; setTimeout(() => i.focus(), 50);
   lenis && lenis.stop();
 }
-function hideLock() { $("#lock").hidden = true; lenis && lenis.start(); }
+function hideLock() { $("#lock").hidden = true; $("#lock").classList.remove("ok", "out"); lockBusy(false); lenis && lenis.start(); }
+function unlockDone() {
+  const l = $("#lock");
+  if (l.hidden) return hideLock();
+  // PIN benar: tampilkan centang sebentar, lalu buka dashboard
+  lockBusy(false); l.classList.add("ok");
+  setTimeout(() => l.classList.add("out"), 650);
+  setTimeout(() => { hideLock(); toast(`Selamat datang${state.profile.name ? ", " + state.profile.name : ""}`, "ok", "Dashboard terbuka"); }, 1050);
+}
 
 function bind() {
   $("#refreshBtn").onclick = () => sync(true);
@@ -808,7 +839,7 @@ function bind() {
   };
   $("#setupCard").onclick = async e => {
     if (e.target.id !== "copyCode") return;
-    try { const code = await (await fetch("apps-script/Code.gs", { cache: "no-store" })).text(); await navigator.clipboard.writeText(code); toast("Kode disalin ✦ Tempel di Apps Script"); }
+    try { const code = await (await fetch("apps-script/Code.gs", { cache: "no-store" })).text(); await navigator.clipboard.writeText(code); toast("Kode disalin", "ok", "Tempel di Apps Script"); }
     catch { window.open(SCRIPT_URL, "_blank", "noopener"); }
   };
   $("#setupCard").onsubmit = e => { if (e.target.id === "quickConn") { e.preventDefault(); connect(formValues(e.target).api); } };
@@ -817,13 +848,13 @@ function bind() {
   $("#lockSwitch").onclick = resetConn;
   $("#lockForm").onsubmit = e => {
     e.preventDefault(); state.pin = e.target.elements.pin.value.trim(); state.lockTried = true;
-    $("#lockErr").textContent = "Membuka…"; saveConn(); sync(false);
+    $("#lockErr").textContent = ""; lockBusy(true); saveConn(); sync(false);
   };
   $("#shareBtn").onclick = async () => {
     const { id } = sheetParts(state.sheet), qs = new URLSearchParams();
     if (state.api) qs.set("api", state.api); else if (id) qs.set("sheet", id);
     const url = `${location.origin}${location.pathname}${qs.toString() ? "?" + qs : ""}`;
-    try { await navigator.clipboard.writeText(url); toast("Link pribadi disalin ✦ PIN tidak ikut tersalin"); } catch { prompt("Salin link ini:", url); }
+    try { await navigator.clipboard.writeText(url); toast("Link pribadi disalin", "ok", "PIN tidak ikut tersalin"); } catch { prompt("Salin link ini:", url); }
   };
 }
 
