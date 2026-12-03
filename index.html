@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Seeking — Dashboard Lamaran Kerja</title>
+<meta name="description" content="Easy Seeking: lacak lamaran kerja, analisis pipeline, dan temukan lowongan yang cocok dengan profilmu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b0b0b'/><path d='M16 5l2.2 8.8L27 16l-8.8 2.2L16 27l-2.2-8.8L5 16l8.8-2.2z' fill='%23f3efe4'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✦</span> Easy Seeking <span class="brand-ed" id="edition">Edisi —</span></a>
+  <nav class="topnav">
+    <a href="#tracker">Tracker</a>
+    <a href="#lowongan">Lowongan</a>
+    <button class="btn-ghost" id="refreshBtn" type="button">↻ Sinkron</button>
+    <a class="btn-pill" href="#profil">Profil saya</a>
+  </nav>
+</header>
+
+<aside class="index" aria-label="Daftar isi">
+  <a class="index-title" href="#top">The<br>Seek<span class="it">ing</span><br>Edition</a>
+  <ol id="indexList">
+    <li><a href="#ringkasan"><span>Ringkasan</span><i>I</i></a></li>
+    <li><a href="#pipeline"><span>Pipeline</span><i>II</i></a></li>
+    <li><a href="#analisis"><span>Analisis</span><i>III</i></a></li>
+    <li><a href="#tracker"><span>Tracker</span><i>IV</i></a></li>
+    <li><a href="#lowongan"><span>Lowongan</span><i>V</i></a></li>
+    <li><a href="#profil"><span>Profil</span><i>VI</i></a></li>
+  </ol>
+  <small>© Easy Seeking<br><span id="syncStamp">Belum sinkron</span></small>
+</aside>
+
+<main id="top">
+  <!-- INTRO -->
+  <section class="intro" id="intro">
+    <svg class="geo" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1">
+        <path class="draw" d="M0 1000 L800 500 L1600 0"/>
+        <path class="draw" d="M0 0 L800 500 L1600 1000"/>
+        <circle class="draw" cx="800" cy="500" r="309"/>
+        <circle class="draw" cx="800" cy="500" r="500"/>
+        <circle class="draw" cx="300" cy="500" r="500"/>
+        <circle class="draw" cx="1300" cy="500" r="500"/>
+        <path class="draw" d="M0 191 H1600 M0 809 H1600 M491 0 V1000 M1109 0 V1000"/>
+        <path class="draw" d="M800 0 V1000"/>
+        <path class="draw spiral" d="M1109 809 A618 618 0 0 1 491 191 A382 382 0 0 1 873 -191"/>
+      </g>
+    </svg>
+    <div class="frame" id="frame">
+      <div class="frame-inner">
+        <p class="kicker">Dashboard lamaran kerja</p>
+        <h1 class="mega" id="mega">Easy<br>Seeking</h1>
+      </div>
+    </div>
+    <p class="scroll-hint">Gulir untuk mulai <span>↓</span></p>
+  </section>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-copy reveal">
+      <h2 class="serif-xl"><span class="drop">S</span>etiap lamaran adalah satu langkah yang lebih dekat, <em id="heroName">kamu</em>.</h2>
+      <p class="lede" id="heroLede">Menyambungkan data lamaranmu…</p>
+    </div>
+    <div class="hero-stats" id="heroStats"></div>
+  </section>
+
+  <div class="tear" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path id="tearPath" fill="var(--paper)"/></svg></div>
+
+  <div class="paper">
+    <!-- I -->
+    <section class="chapter" id="ringkasan">
+      <header class="chap-head reveal"><i>I</i><h2>Ringkasan</h2><p class="serif-md">Pulse dari semua lamaranmu, dihitung langsung dari Google Sheet.</p></header>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid-2">
+        <article class="card reveal">
+          <h3>Ritme melamar</h3>
+          <p class="muted" id="paceCaption">Lamaran per hari, 21 hari terakhir</p>
+          <div class="spark" id="paceChart"></div>
+        </article>
+        <article class="card reveal">
+          <h3>Target mingguan</h3>
+          <div class="ring-wrap" id="targetRing"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- II -->
+    <section class="chapter" id="pipeline">
+      <header class="chap-head reveal"><i>II</i><h2>Pipeline</h2><p class="serif-md">Dari lamaran terkirim sampai offer — di mana kamu sekarang.</p></header>
+      <div class="funnel reveal" id="funnel"></div>
+      <div class="grid-3">
+        <article class="card reveal"><h3>Cara melamar</h3><div id="channelChart" class="hbars"></div></article>
+        <article class="card reveal"><h3>Bidang posisi</h3><div id="clusterChart" class="hbars"></div></article>
+        <article class="card reveal"><h3>Dokumen yang diminta</h3><div id="docChart" class="hbars"></div></article>
+      </div>
+    </section>
+
+    <!-- III -->
+    <section class="chapter dark-chapter" id="analisis">
+      <header class="chap-head reveal"><i>III</i><h2>Analisis<br><em>mendalam</em></h2><p class="serif-md">Pola, risiko, dan langkah berikutnya — dibaca dari tracker-mu.</p></header>
+      <div class="score reveal" id="score"></div>
+      <div class="insights" id="insights"></div>
+      <article class="card actions reveal">
+        <h3>Rencana aksi minggu ini</h3>
+        <ol id="actionList"></ol>
+      </article>
+    </section>
+
+    <!-- IV -->
+    <section class="chapter" id="tracker">
+      <header class="chap-head reveal"><i>IV</i><h2>Tracker</h2><p class="serif-md">Semua lamaran, bisa dicari dan difilter.</p></header>
+      <div class="toolbar reveal">
+        <input type="search" id="q" placeholder="Cari perusahaan atau posisi…" aria-label="Cari">
+        <select id="fStatus" aria-label="Filter status"><option value="">Semua status</option></select>
+        <select id="fChannel" aria-label="Filter cara melamar"><option value="">Semua cara</option></select>
+        <a class="btn-pill dark" id="openSheet" target="_blank" rel="noopener">+ Tambah di Sheet</a>
+      </div>
+      <div class="table-wrap reveal">
+        <table class="tbl">
+          <thead><tr>
+            <th data-k="company">Perusahaan</th><th data-k="role">Posisi</th><th data-k="cluster">Bidang</th>
+            <th data-k="channel">Cara</th><th data-k="status">Status</th><th data-k="date">Tanggal</th><th data-k="age">Umur</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="empty" id="emptyRows" hidden>Tidak ada lamaran yang cocok.</p>
+      </div>
+    </section>
+
+    <!-- V -->
+    <section class="chapter" id="lowongan">
+      <header class="chap-head reveal"><i>V</i><h2>Lowongan<br><em>untukmu</em></h2><p class="serif-md">Pencarian live di portal kerja, disusun dari profil dan pola lamaranmu.</p></header>
+      <div class="chips reveal" id="roleChips"></div>
+      <div class="jobs" id="jobs"></div>
+      <p class="note">Tautan membuka hasil pencarian terbaru di masing-masing portal (difilter ke lowongan terbaru bila portal mendukung). Ubah target posisi & lokasi di Profil.</p>
+    </section>
+
+    <!-- VI -->
+    <section class="chapter" id="profil">
+      <header class="chap-head reveal"><i>VI</i><h2>Profil</h2><p class="serif-md">Atur profil & sumber data. Tersimpan di perangkat ini saja.</p></header>
+      <form class="profile card reveal" id="profileForm">
+        <label>Nama panggilan<input name="name" placeholder="mis. Nadia"></label>
+        <label>Lokasi target<input name="location" placeholder="mis. Yogyakarta"></label>
+        <label class="wide">Target posisi <small>(pisahkan dengan koma)</small><input name="roles" placeholder="Admin, Customer Service, Content Creator"></label>
+        <label class="wide">Skill utama <small>(pisahkan dengan koma)</small><input name="skills" placeholder="Microsoft Excel, Canva, Komunikasi"></label>
+        <label>Level pengalaman
+          <select name="level"><option value="fresh">Fresh graduate</option><option value="junior">1–2 tahun</option><option value="mid">3–5 tahun</option></select></label>
+        <label>Target lamaran / minggu<input name="weekly" type="number" min="1" max="100"></label>
+        <label class="wide">Link Google Sheet tracker<input name="sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+        <div class="wide form-actions">
+          <button class="btn-pill dark" type="submit">Simpan & sinkron</button>
+          <button class="btn-ghost dark" type="button" id="shareBtn">Salin link berbagi</button>
+          <button class="btn-ghost dark" type="button" id="resetBtn">Reset</button>
+        </div>
+        <p class="wide muted small">Sheet harus disetel <b>“Siapa saja yang memiliki link dapat melihat”</b>. Kolom yang dikenali: Nama Perusahaan, Posisi, Dokumen, Cara melamar, Keterangan/Status, Tanggal Daftar (opsional: Lokasi, Catatan). Status yang dikenali: Done/Terkirim, Tes, Interview HR, Interview User, Offer, Diterima, Ditolak.</p>
+      </form>
+    </section>
+
+    <footer class="foot">
+      <p class="mega-foot">Keep<br><em>seeking.</em></p>
+      <p class="muted small">Easy Seeking · data dibaca langsung dari Google Sheet, tidak disimpan di server mana pun.</p>
+    </footer>
+  </div>
+</main>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <button class="drawer-x" id="drawerClose" aria-label="Tutup">×</button>
+    <div id="drawerBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
