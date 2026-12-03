@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-03T13:58:19.241Z",
+ "generatedAt": "2026-12-03T13:59:08.357Z",
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
   "Asisten Apoteker"
  ],
  "status": {
-  "jsearch": "error: JSearch 404 {\"message\":\"Endpoint '\\/search' does not exist\"}",
+  "jsearch": "ok: Asisten Apoteker",
   "jooble": "no-key"
  },
  "added": 0,
