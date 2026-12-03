@@ -443,25 +443,44 @@ function stars() {
   requestAnimationFrame(draw);
 }
 function introScroll() {
-  const intro = $("#intro"), fr = $(".frame-inner"), mega = $("#mega"), geo = $(".geo"), idx = $(".index"), frame = $("#frame"), hint = $(".scroll-hint");
-  const mobile = () => innerWidth < 1000;
-  const onScroll = () => {
-    const r = intro.getBoundingClientRect(), total = intro.offsetHeight - innerHeight;
-    const k = clamp(-r.top / total), e = 1 - Math.pow(1 - k, 3);
-    const fw0 = mobile() ? 78 : 34, fh0 = mobile() ? 50 : 62;
-    fr.style.setProperty("--fw", (fw0 + (100 - fw0) * e) + "vw");
-    fr.style.setProperty("--fh", (fh0 + (100 - fh0) * e) + "vh");
-    mega.style.setProperty("--ms", (.55 + .5 * e).toFixed(3));
-    geo.style.opacity = 1 - k * .8;
-    hint.style.opacity = k > .03 ? 0 : .6;
-    frame.style.transform = `translateY(${Math.max(0, -r.top)}px)`;
-    frame.style.opacity = k > .92 ? 1 - (k - .92) / .08 : 1;
-    idx.classList.toggle("on", r.bottom < innerHeight * .9);
-    // index aktif
-    let cur = null; $$(".chapter").forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id; });
-    $$(".index li a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+  const intro = $("#intro"), mega = $("#mega"), geo = $(".geo"), idx = $(".index"), frame = $("#frame"), hint = $(".scroll-hint"), kicker = $(".kicker");
+  const chapters = $$(".chapter"), links = $$(".index li a");
+  let ticking = false;
+  // Intro ikut ter-scroll ke atas secara natural; hanya parallax halus (transform + opacity, tanpa zoom/layout)
+  const update = () => {
+    ticking = false;
+    const y = scrollY, h = intro.offsetHeight, k = clamp(y / h);
+    if (k < 1) {
+      frame.style.transform = `translate3d(0,${(y * .45).toFixed(1)}px,0)`;
+      frame.style.opacity = clamp(1 - k * 1.4).toFixed(3);
+      const inner = `translate3d(0,${(-y * .1).toFixed(1)}px,0)`;
+      mega.style.transform = inner; kicker.style.transform = inner;
+      geo.style.transform = `translate3d(0,${(y * .25).toFixed(1)}px,0)`;
+      geo.style.opacity = (1 - k * .9).toFixed(3);
+    }
+    hint.style.opacity = y > 20 ? 0 : .6;
+    idx.classList.toggle("on", y > h * .6);
+    let cur = null; for (const s of chapters) if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id;
+    links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
   };
-  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); update();
+}
+// Scroll halus ber-inersia (Lenis); fallback ke scroll native bila CDN gagal atau reduced-motion
+let lenis = null;
+function smoothScroll() {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (window.Lenis && !reduce) {
+    lenis = new Lenis({ duration: 1.15, easing: t => 1 - Math.pow(1 - t, 4), smoothWheel: true, wheelMultiplier: .9 });
+    const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf);
+  } else document.documentElement.style.scrollBehavior = "smooth";
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const t = a.getAttribute("href") === "#top" ? 0 : $(a.getAttribute("href")); if (t === null) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(t, { offset: t === 0 ? 0 : -70, duration: 1.6 });
+    else if (t === 0) scrollTo({ top: 0 }); else t.scrollIntoView();
+  });
 }
 function tear() {
   let d = "M0 80 L0 40", x = 0;
@@ -520,7 +539,7 @@ function bind() {
 
 function init() {
   const d = new Date(); $("#edition").textContent = `Edisi ${d.toLocaleDateString("id-ID", { month: "long" })} ’${String(d.getFullYear()).slice(2)}`;
-  tear(); stars(); introScroll(); bind(); observeReveals();
+  tear(); stars(); smoothScroll(); introScroll(); bind(); observeReveals();
   $$(".chap-head h2, .serif-xl").forEach(h => h.classList.add("reveal"));
   sync(false);
 }
