@@ -686,7 +686,7 @@ function stars() {
 }
 /* Header: sembunyi ke atas setelah section pertama, muncul lagi saat kursor ke atas layar
    (perangkat sentuh: saat menggulir ke atas). */
-const header = { past: false, near: false, up: false, lastY: 0, timer: 0 };
+const header = { past: false, near: false, up: false, lastY: 0, acc: 0, timer: 0 };
 const touchOnly = matchMedia("(hover: none)").matches;
 function headerApply() {
   const bar = $(".topbar");
@@ -694,7 +694,12 @@ function headerApply() {
 }
 function headerOnScroll(y, introH) {
   header.past = y > introH * .9;
-  if (touchOnly) { const d = y - header.lastY; if (Math.abs(d) > 6) header.up = d < 0; }
+  // arah gulir (semua perangkat): kumpulkan jarak supaya getaran kecil tidak memicu header
+  const d = y - header.lastY;
+  if (d && Math.sign(d) !== Math.sign(header.acc)) header.acc = 0;
+  header.acc += d;
+  if (header.acc < -24) header.up = true;
+  else if (header.acc > 16) header.up = false;
   header.lastY = y;
   headerApply();
 }
