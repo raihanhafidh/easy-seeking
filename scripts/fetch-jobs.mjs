@@ -56,7 +56,8 @@ const clean = s => String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
 const idOf = j => (j.url || `${j.company}|${j.title}`).toLowerCase().replace(/[?#].*$/, "");
 
 async function jsearch(role, loc, fresh) {
-  const q = new URLSearchParams({ query: `${role}${fresh ? " fresh graduate" : ""} in ${loc}`, page: "1", num_pages: "1", country: "id", language: "id", date_posted: "month" });
+  // Filter date_posted/language di JSearch v2 justru mengosongkan hasil Indonesia; umur lowongan disaring lewat KEEP_DAYS.
+  const q = new URLSearchParams({ query: `${role}${fresh ? " fresh graduate" : ""} jobs in ${loc}`, page: "1", num_pages: "1", country: "id" });
   const headers = { "x-rapidapi-key": process.env.RAPIDAPI_KEY, "x-rapidapi-host": "jsearch.p.rapidapi.com" };
   let r;
   for (const path of ["search-v2", "search"]) { // JSearch pernah mengganti nama endpoint
