@@ -1,0 +1,13 @@
+name: Diagnosa JSearch
+on: { workflow_dispatch: {} }
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Coba variasi query
+        env: { K: "${{ secrets.RAPIDAPI_KEY }}" }
+        run: |
+          for q in "query=admin%20jobs%20in%20Yogyakarta&country=id" "query=admin%20Yogyakarta&country=id&date_posted=month" "query=admin%20in%20Indonesia"; do
+            n=$(curl -s "https://jsearch.p.rapidapi.com/search-v2?$q&num_pages=1" -H "x-rapidapi-key: $K" -H "x-rapidapi-host: jsearch.p.rapidapi.com" | python3 -c "import sys,json; d=json.load(sys.stdin); j=(d.get('data') or {}); j=j.get('jobs',j) if isinstance(j,dict) else j; print(len(j), [x.get('job_title') for x in j[:3]], [x.get('job_publisher') for x in j[:3]])")
+            echo "$q => $n"
+          done
