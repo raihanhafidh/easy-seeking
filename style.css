@@ -374,3 +374,78 @@ button:disabled{opacity:.55;cursor:progress}
 .lock-card input{transition:border-color .3s,box-shadow .3s,background-color .3s}
 .lock-card.wrong input{border-color:#d93025;box-shadow:0 0 0 3px rgba(217,48,37,.18);background:#fff5f4}
 .lock-card.wrong .lock-err{animation:pop .3s ease-out}
+
+/* v7 — CV Builder */
+.cv-status{margin:0 0 18px;padding:12px 16px;border-radius:4px;font-size:14px;border:1px solid var(--line-dark);background:var(--bone)}
+.cv-status.warn{border-color:var(--amber);background:#f6ecd6}
+.cv-status.ok{border-color:var(--green);background:#e4efe3}
+.cv-status code{font-size:13px;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:3px}
+.cv-guide{margin-bottom:22px}
+.cv-guide .k,.cv-review .k{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--violet);margin-bottom:8px}
+.cv-guide p{margin:6px 0}
+.cv-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.cv-bar .btn-pill:disabled,.cv-tailor .btn-pill:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:99px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bone)}
+.cv-tailor{margin-bottom:22px;padding:0}
+.cv-tailor summary{padding:16px 22px;cursor:pointer;font-weight:700}
+.cv-tailor form{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 22px 22px}
+.cv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.cv-form{display:flex;flex-direction:column;gap:18px}
+.cv-form fieldset{border:1px solid var(--line-dark);border-radius:4px;padding:18px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--bone)}
+.cv-form legend{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em;padding:0 6px}
+.cv-form fieldset>.btn-ghost{grid-column:1/-1;justify-self:start}
+.cv-form input,.cv-form textarea{width:100%;box-sizing:border-box}
+.cv-block{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;border:1px dashed var(--line-dark);border-radius:4px;background:#faf8f2}
+.cv-block-h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.cv-block-h span{display:flex;gap:10px}
+.linkish.danger{color:#b3261e}
+.cv-skillrow{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr auto;gap:8px;align-items:center}
+.cv-skillrow.four{grid-template-columns:2fr 1.2fr .8fr 1.2fr auto}
+.cv-side{position:sticky;top:20px;display:flex;flex-direction:column;gap:18px}
+.cv-lint{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;max-height:340px;overflow:auto}
+.cv-score{--p:0;position:relative;width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(var(--violet) calc(var(--p)*1%),rgba(0,0,0,.08) 0)}
+.cv-score::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--bone)}
+.cv-score b,.cv-score span{position:relative;z-index:1}
+.cv-score b{font-size:24px;line-height:1}
+.cv-score span{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.cv-lint ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45}
+.cv-lint li em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:99px;margin-right:6px;background:#eee}
+.cv-lint li.hi em{background:#f4d9d4;color:#8f2a1d}.cv-lint li.mid em{background:#f6ecd6;color:#7a5414}.cv-lint li.low em{background:#e6e2f4;color:#4b3592}
+.cv-lint li b{margin-right:4px}
+.cv-review h4{margin:0 0 8px;font-size:18px}
+.cv-review .k2{font-weight:700;font-size:13px;margin:12px 0 4px}
+.cv-review ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.cv-review ul.gaps li{color:#7a5414}
+.cv-review .kw{display:flex;flex-wrap:wrap;gap:6px}
+.cv-review .kw span{font-size:12.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line-dark)}
+.cv-review .kw .hit{background:#e4efe3;border-color:#9cc3a4}
+.cv-review .kw .miss{color:#777}
+/* Kertas CV: gaya ATS satu kolom, mengikuti CV referensi */
+.cv-paper{background:#fff;color:#111;font:400 12.5px/1.45 Calibri,"Segoe UI",Arial,sans-serif;padding:34px 38px;border:1px solid var(--line-dark);box-shadow:0 18px 40px -24px rgba(0,0,0,.35);border-radius:2px;max-height:900px;overflow:auto}
+.cv-paper.proposal{outline:3px solid var(--violet);outline-offset:3px}
+.cv-paper header{text-align:center;margin-bottom:10px}
+.cv-paper h3{margin:0;font-size:22px;letter-spacing:.04em;text-transform:uppercase;font-weight:800}
+.cv-paper .cv-head{margin:2px 0;font-size:14px}
+.cv-paper .cv-contact{margin:2px 0;font-size:12px;white-space:pre-wrap}
+.cv-paper a{color:#1a4fd6}
+.cv-paper section{margin-top:12px}
+.cv-paper h5{margin:0 0 6px;font-size:13px;font-weight:800;text-transform:uppercase;border-bottom:1.5px solid #1f2a44;padding-bottom:2px}
+.cv-paper p{margin:0 0 4px}
+.cv-paper .cv-item{margin-bottom:8px}
+.cv-paper .cv-row{display:flex;justify-content:space-between;gap:12px}
+.cv-paper .cv-row span{font-style:italic;white-space:nowrap}
+.cv-paper .cv-org{font-style:italic}
+.cv-paper ul{margin:3px 0 0;padding-left:20px}
+.cv-paper li{margin-bottom:2px}
+.cv-paper mark{background:#fff0a8;padding:0 2px}
+@media (max-width:900px){.cv-grid{grid-template-columns:1fr}.cv-side{position:static}.cv-tailor form,.cv-form fieldset,.cv-block{grid-template-columns:1fr}.cv-skillrow,.cv-skillrow.four{grid-template-columns:1fr auto}.cv-paper{padding:22px 18px}}
+@media print{
+  body.print-cv *{visibility:hidden!important}
+  body.print-cv #cvPaper,body.print-cv #cvPaper *{visibility:visible!important}
+  body.print-cv #cvPaper{position:absolute;left:0;top:0;width:100%;max-height:none;overflow:visible;border:0;box-shadow:none;outline:0;padding:0;font-size:11pt}
+  body.print-cv #cvPaper mark{background:none}
+  body.print-cv canvas,body.print-cv .topbar,body.print-cv .index{display:none!important}
+  @page{size:A4;margin:14mm 15mm}
+}

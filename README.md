@@ -51,3 +51,14 @@ Jalankan manual lewat tab Actions → Update lowongan → Run workflow.
 
 HTML/CSS/JS statis tanpa build step. Data sheet dibaca di browser lewat endpoint CSV Google Sheets.
 Jalankan lokal: `python -m http.server 5173`, lalu buka `http://localhost:5173`.
+
+## CV Builder (bagian VII)
+
+- Editor CV terstruktur di bawah Profil, pratinjau ATS satu kolom, unduh PDF (Ctrl/Cmd+P → Simpan sebagai PDF).
+- **Cek kualitas** berjalan di browser tanpa AI: kata kerja lemah, kata sifat kosong, poin tanpa angka, hasil yang tidak nyambung (iklan berbayar → reach organik), penanda `[NEED: …]`, kata kunci lowongan yang belum tercakup. Panduannya menyesuaikan jurusan (Hukum, Kesehatan, Komunikasi/Marketing, Ekonomi, Teknik/IT, umum).
+- **AI (opsional)** lewat Claude, dipanggil dari Apps Script milik masing-masing orang:
+  1. Perbarui `Code.gs` ke versi 3 (tempel ulang, isi PIN, Simpan, Kelola deployment → Edit → Versi baru).
+  2. Apps Script → ⚙ Setelan proyek → Properti skrip → `ANTHROPIC_API_KEY` = kunci dari console.anthropic.com.
+  3. Model diatur di `AI_MODEL` / `AI_EFFORT` di baris atas `Code.gs`.
+- AI tidak menerima nama, email, nomor HP, atau gaji. AI dilarang mengarang angka; data yang kurang ditandai `[NEED: …]` dan ditanyakan balik.
+- CV tersimpan sebagai JSON di tab `CV` pada Google Sheet masing-masing.

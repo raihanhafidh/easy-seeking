@@ -33,6 +33,7 @@
     <li><a href="#tracker"><span>Tracker</span><i>IV</i></a></li>
     <li><a href="#lowongan"><span>Lowongan</span><i>V</i></a></li>
     <li><a href="#profil"><span>Profil</span><i>VI</i></a></li>
+    <li><a href="#cvSec"><span>CV Builder</span><i>VII</i></a></li>
   </ol>
   <small>© Easy Seeking<br><span id="syncStamp">Belum sinkron</span></small>
 </aside>
@@ -183,6 +184,43 @@
       </details>
     </section>
 
+    <!-- VII -->
+    <section class="chapter" id="cvSec">
+      <header class="chap-head reveal"><i>VII</i><h2>CV<br><em>builder</em></h2><p class="serif-md">Disusun dari profilmu, dirapikan AI tanpa mengarang fakta, lalu disesuaikan ke tiap lowongan.</p></header>
+      <p class="cv-status" id="cvStatus"></p>
+      <div class="cv-guide card reveal" id="cvGuide"></div>
+
+      <div class="cv-bar">
+        <div class="seg" role="group" aria-label="Bahasa CV"><button type="button" data-lang="id">Indonesia</button><button type="button" data-lang="en">English</button></div>
+        <button class="btn-pill dark" type="button" id="cvAi">✦ Rapikan dengan AI</button>
+        <button class="btn-pill dark" type="button" id="cvSave">Simpan CV</button>
+        <button class="btn-ghost dark" type="button" id="cvPrint">Unduh PDF</button>
+        <button class="linkish" type="button" id="cvReset">Isi ulang dari Profil</button>
+        <span class="muted small" id="cvDirty"></span>
+      </div>
+
+      <details class="cv-tailor card" id="cvTailorBox">
+        <summary>Sesuaikan ke lowongan tertentu</summary>
+        <form class="profile" id="cvTarget" onsubmit="return false">
+          <label class="wide">Pilih dari feed<select id="cvJobPick"></select></label>
+          <label>Posisi yang dilamar<input name="title" placeholder="Legal Officer"></label>
+          <label>Perusahaan<input name="company" placeholder="PT …"></label>
+          <label class="wide">Deskripsi lowongan<small>Tempel isi lowongan lengkap: tanggung jawab dan kualifikasi.</small><textarea name="jd" rows="6"></textarea></label>
+          <label class="wide">Fakta tambahan untuk AI (opsional)<small>Angka atau pengalaman yang belum ada di CV, mis. “selama magang menyusun ±20 draf kontrak”.</small><textarea name="note" rows="2"></textarea></label>
+          <div class="wide form-actions"><button class="btn-pill dark" type="button" id="cvTailorGo">✦ Sesuaikan CV ke lowongan ini</button></div>
+        </form>
+      </details>
+
+      <div class="cv-grid">
+        <form class="profile cv-form" id="cvForm" onsubmit="return false" autocomplete="off"></form>
+        <div class="cv-side">
+          <div class="cv-lint card" id="cvLint"></div>
+          <div class="cv-review card" id="cvReview" hidden></div>
+          <article class="cv-paper" id="cvPaper" aria-label="Pratinjau CV"></article>
+        </div>
+      </div>
+    </section>
+
     <footer class="foot">
       <p class="mega-foot">Keep<br><em>seeking.</em></p>
       <p class="muted small">Easy Seeking · data tersimpan di Google Sheet milikmu, tidak di server lain.</p>
@@ -214,5 +252,6 @@
 <script src="config.js"></script>
 <script src="match.js"></script>
 <script src="app.js"></script>
+<script src="cv.js"></script>
 </body>
 </html>

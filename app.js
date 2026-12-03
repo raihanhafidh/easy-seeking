@@ -226,7 +226,7 @@ async function fetchAll(conn) {
     return {
       profile: parseProfile(j.profile.map(f => [f.label, f.value])),
       apps: j.rows.length ? toApps([head, ...j.rows.map(r => r.values)], j.rows.map(r => r.row)) : [],
-      schema: { profile: j.profile, columns: j.columns, live: true }, sheetUrl: j.url
+      schema: { profile: j.profile, columns: j.columns, live: true, version: j.version || 2, cv: j.cv || null, ai: !!j.ai }, sheetUrl: j.url
     };
   }
   const { id } = sheetParts(conn.sheet);
@@ -401,6 +401,7 @@ function renderAll() {
   $$("#kpis b").forEach(b => onVisible(b, () => countUp(b, +b.dataset.v, 1400, b.dataset.s)));
   renderPace(A); renderRing(A, p); renderFunnel(A); renderBars(A);
   renderScore(A); renderLowongan(); renderInsights(A, p); renderTable(); renderProfile();
+  window.ESCV && window.ESCV.render();
   observeReveals();
 }
 
@@ -597,12 +598,12 @@ function formValues(form) {
   $$("input[name],select[name],textarea[name]", form).forEach(el => { out[el.name] = el.value.trim(); });
   return out;
 }
-async function submitWith(btn, fn, busy = "Menyimpan…") {
+async function submitWith(btn, fn, busy = "Menyimpan…", o = {}) {
   const label = btn.innerHTML; btn.disabled = true; btn.classList.add("busy");
   btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${busy}`;
-  toast(`${busy.replace("…", "")} ke Google Sheet…`, "load");
+  toast(o.load || `${busy.replace("…", "")} ke Google Sheet…`, "load", o.loadSub || "");
   try { await fn(); return true; }
-  catch (e) { if (!e.locked) toast("Gagal menyimpan", "err", e.message); else $("#toast").classList.remove("show"); return false; }
+  catch (e) { if (!e.locked) toast(o.fail || "Gagal menyimpan", "err", e.message); else $("#toast").classList.remove("show"); return false; }
   finally { btn.disabled = false; btn.classList.remove("busy"); btn.innerHTML = label; }
 }
 
@@ -900,6 +901,9 @@ function bind() {
     try { await navigator.clipboard.writeText(url); toast("Link pribadi disalin", "ok", "PIN tidak ikut tersalin"); } catch { prompt("Salin link ini:", url); }
   };
 }
+
+// dipakai cv.js (CV Builder)
+window.ES = { get state() { return state; }, $, $$, esc, toast, apiPost, submitWith, field, formValues, M, isLive: () => state.schema.live, openConnect, scoredJobs, scrollTo: t => lenis ? lenis.scrollTo(t, { offset: -100 }) : t.scrollIntoView({ behavior: "smooth" }) };
 
 function init() {
   const d = new Date(); $("#edition").textContent = `Edisi ${d.toLocaleDateString("id-ID", { month: "long" })} ’${String(d.getFullYear()).slice(2)}`;
