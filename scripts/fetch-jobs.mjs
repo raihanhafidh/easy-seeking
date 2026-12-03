@@ -32,8 +32,13 @@ const feedId = url => createHash("sha256").update(url.trim()).digest("hex").slic
 
 async function readProfile(api) {
   // v2: ?action=terms (tanpa PIN, hanya kata kunci pencarian). v1: ?action=read.
-  let j = await (await fetch(`${api}?action=terms`)).json();
-  if (!j.ok || !j.profile) j = await (await fetch(`${api}?action=read`)).json();
+  const getJson = async url => {
+    const r = await fetch(url), t = await r.text();
+    try { return JSON.parse(t); }
+    catch { throw new Error(`bukan JSON (HTTP ${r.status}, halaman: "${(t.match(/<title>([^<]*)/i) || [])[1] || t.slice(0, 80)}")`); }
+  };
+  let j = await getJson(`${api}?action=terms`);
+  if (!j.ok || !j.profile) j = await getJson(`${api}?action=read`);
   if (!j.ok || !j.profile) throw new Error(`profil tidak terbaca (${j.error || "format tidak dikenal"})`);
   const rows = j.profile.map(f => [f.label, f.value]);
   const get = re => (rows.find(row => re.test(row[0] || "")) || [])[1]?.trim() || "";
@@ -53,7 +58,7 @@ const idOf = j => (j.url || `${j.company}|${j.title}`).toLowerCase().replace(/[?
 async function jsearch(role, loc, fresh) {
   const q = new URLSearchParams({ query: `${role}${fresh ? " fresh graduate" : ""} in ${loc}`, page: "1", num_pages: "1", country: "id", date_posted: "week" });
   const r = await fetch(`https://jsearch.p.rapidapi.com/search?${q}`, { headers: { "x-rapidapi-key": process.env.RAPIDAPI_KEY, "x-rapidapi-host": "jsearch.p.rapidapi.com" } });
-  if (!r.ok) throw new Error(`JSearch ${r.status}`);
+  if (!r.ok) throw new Error(`JSearch ${r.status} ${(await r.text()).slice(0, 160)}`);
   const { data = [] } = await r.json();
   return data.map(j => ({
     title: j.job_title, company: j.employer_name, location: [j.job_city, j.job_state].filter(Boolean).join(", ") || j.job_country,
