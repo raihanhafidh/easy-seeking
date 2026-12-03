@@ -24,12 +24,11 @@ jobs:
         env:
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
           JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
-          SHEET_ID: ${{ vars.SHEET_ID }}
-          API_URL: ${{ vars.API_URL }}
+          FEEDS: ${{ secrets.FEEDS }}
         run: node scripts/fetch-jobs.mjs
       - name: Simpan ke repo
         run: |
           git config user.name "easy-seeking-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/jobs.json
+          git add data/
           git diff --cached --quiet || (git commit -m "Update lowongan $(date -u +%Y-%m-%dT%H:%MZ)" && git push)

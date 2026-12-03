@@ -14,7 +14,8 @@ const EDU = [
   { re: /farmasi|kedokteran|keperawatan|kebidanan|gizi|kesehatan|kesmas|nutrition|medis|herbal/i, label: "Kesehatan", roles: ["Admin Klinik", "Asisten Apoteker", "Medical Representative", "Staf Kesehatan"], kw: ["kesehatan", "health", "farmasi", "klinik"] },
   { re: /informatika|sistem informasi|ilmu komputer|computer|teknologi informasi|\bti\b|\bit\b|software/i, label: "Teknologi Informasi", roles: ["IT Support", "Web Developer", "Data Analyst", "QA Tester"], kw: ["informatika", "computer", "it", "software"] },
   { re: /desain|dkv|design|seni|multimedia|film|animasi/i, label: "Desain & Kreatif", roles: ["Graphic Designer", "Content Creator", "Video Editor", "UI Designer"], kw: ["desain", "design", "kreatif", "creative"] },
-  { re: /hukum|law|syariah/i, label: "Hukum", roles: ["Legal Staff", "Paralegal", "Staf Kepatuhan"], kw: ["hukum", "law", "legal"] },
+  { re: /hukum|law|syariah/i, label: "Hukum", roles: ["Legal Staff", "Legal Officer", "Paralegal", "Legal Admin", "Staf Notaris PPAT", "Compliance Officer", "Contract Administrator", "Legal Drafter", "Industrial Relations", "Claim Analyst"],
+    kw: ["hukum", "law", "legal", "kontrak", "contract", "perjanjian", "compliance", "kepatuhan", "litigasi", "litigation", "notaris", "ppat", "perizinan", "regulasi", "regulation", "drafting", "advokat", "paralegal", "corporate"] },
   { re: /sastra|bahasa|english|inggris|linguistik|literature/i, label: "Bahasa & Sastra", roles: ["Content Writer", "Penerjemah", "English Tutor", "Customer Service"], kw: ["bahasa", "english", "writing", "sastra"] },
   { re: /statistik|matematika|statistics|mathematics|aktuaria/i, label: "Statistika & Matematika", roles: ["Data Analyst", "Research Analyst", "Data Entry"], kw: ["statistik", "statistics", "data"] },
   { re: /pariwisata|perhotelan|hospitality|tourism|hotel/i, label: "Pariwisata & Perhotelan", roles: ["Front Office", "Guest Relation", "Travel Consultant", "Reservation Staff"], kw: ["hotel", "hospitality", "pariwisata"] },
@@ -49,7 +50,7 @@ function list(s) { return String(s || "").split(/[,;\n]/).map(x => x.trim()).fil
 
 function profileTerms(p) {
   const edu = eduInfo(p.major, p.eduLevel);
-  const roles = [...new Set([...list(p.roles), ...edu.roles.slice(0, 3)])];
+  const roles = [...new Set([...list(p.roles), ...edu.roles.slice(0, 6)])];
   const skills = list(p.skills);
   const freq = {};
   tokens([p.about, p.experience, p.interests].join(" ")).forEach(t => freq[t] = (freq[t] || 0) + 1);

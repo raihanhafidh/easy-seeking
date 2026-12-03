@@ -310,3 +310,14 @@ a.btn-ghost{text-decoration:none;display:inline-flex;align-items:center}
 button:disabled{opacity:.55;cursor:progress}
 @media (max-width:720px){.drawer .app-form{grid-template-columns:1fr}.drawer-panel{padding:56px 20px 28px}}
 [hidden]{display:none!important}
+
+/* v4: kunci PIN */
+.lock{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,10,10,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fade .35s}
+.lock-card{width:min(400px,100%);background:var(--bone);color:var(--ink);border-radius:6px;padding:40px 32px 30px;display:grid;gap:12px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.lock-mark{font-size:30px;color:var(--violet)}
+.lock-card h3{font-family:var(--serif);font-weight:400;font-size:38px;line-height:1;margin:0}
+.lock-card p{margin:0;font-size:15px;opacity:.75}
+.lock-card input{padding:14px;border:1px solid var(--line-dark);border-radius:4px;font-size:22px;letter-spacing:.3em;text-align:center;background:#fff;color:var(--ink)}
+.lock-card input:focus{outline:2px solid var(--violet);outline-offset:1px}
+.lock-card .lock-err{min-height:1.2em;color:#b3261e;opacity:1;font-size:14px}
+.lock-card .linkish{font-size:13px;color:var(--ink);opacity:.6;margin-top:4px}

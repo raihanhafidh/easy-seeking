@@ -171,12 +171,12 @@
         <form class="profile card" id="connForm">
           <label class="wide">URL Apps Script (web app)<small>Berakhiran /exec. Dipakai untuk membaca dan menyimpan data.</small><input name="api" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
           <label>PIN<small>Diminta sekali, lalu diingat di browser ini.</small><input name="pin" type="password" autocomplete="off"></label>
-          <label>Link Google Sheet<small>Untuk tombol “Buka sheet”.</small><input name="sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+          <label>Link Google Sheet<small>Opsional, untuk tombol “Buka sheet”.</small><input name="sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
           <div class="wide form-actions">
             <button class="btn-pill dark" type="submit">Simpan & sinkron</button>
             <a class="btn-ghost dark" id="openSheet" target="_blank" rel="noopener">Buka sheet ↗</a>
             <a class="btn-ghost dark" id="copyTemplate" target="_blank" rel="noopener">Salinan template ↗</a>
-            <button class="btn-ghost dark" type="button" id="shareBtn">Salin link berbagi</button>
+            <button class="btn-ghost dark" type="button" id="shareBtn">Salin link pribadi</button>
             <button class="btn-ghost dark" type="button" id="resetBtn">Reset</button>
           </div>
         </form>
@@ -195,6 +195,17 @@
     <button class="drawer-x" id="drawerClose" aria-label="Tutup">×</button>
     <div id="drawerBody"></div>
   </div>
+</div>
+<div class="lock" id="lock" hidden>
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <span class="lock-mark" aria-hidden="true">✦</span>
+    <h3>Dashboard pribadi</h3>
+    <p>Masukkan PIN untuk membuka data lamaranmu.</p>
+    <input name="pin" type="password" inputmode="numeric" aria-label="PIN" required>
+    <p class="lock-err" id="lockErr" role="alert"></p>
+    <button class="btn-pill dark" type="submit">Buka dashboard</button>
+    <button class="linkish" type="button" id="lockSwitch">Bukan dashboard-mu? Keluar</button>
+  </form>
 </div>
 <div class="toast" id="toast" role="status"></div>
 

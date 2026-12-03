@@ -17,38 +17,35 @@ Dashboard lamaran kerja yang interaktif. Profil dan lamaran diisi langsung di we
 | **Lamaran** | Satu baris per lamaran: tanggal, perusahaan, posisi, bidang, sumber lowongan, cara melamar, dokumen, status, update terakhir, dll. Kolom bertanda dropdown |
 | **Opsi** | Daftar pilihan dropdown. Tambah/ubah di sini, dropdown di tab lain ikut berubah |
 
-### Menghubungkan dashboard ke sheet (sekali saja)
+### Satu website, banyak pengguna
 
-Dashboard membaca dan menulis lewat Google Apps Script ([`apps-script/Code.gs`](apps-script/Code.gs)):
-
-1. Buka Google Sheet → **Ekstensi → Apps Script**, hapus isi `Code.gs`, tempel kode dari file di atas.
-2. Ganti `ganti-pin-ini` dengan PIN pilihanmu, lalu **Simpan**.
-3. **Terapkan → Deployment baru** → jenis **Aplikasi web**, jalankan sebagai **Saya**, akses **Siapa saja** → **Terapkan** dan izinkan.
-4. Salin URL berakhiran `/exec`, tempel di dashboard (Profil → Hubungkan), atau isi `api` di [`config.js`](config.js) supaya jadi bawaan untuk semua pengunjung.
-
-Membaca data tidak perlu PIN; menyimpan, mengubah, dan menghapus wajib PIN. Sheet boleh tetap privat.
-Jika kode Apps Script diubah, pakai **Terapkan → Kelola deployment → Edit → Versi baru** supaya URL tetap sama.
-
-Tanpa Apps Script, dashboard masih bisa membaca (tanpa menyimpan) sheet yang dibagikan "Siapa saja yang memiliki link".
-
-### Pakai untuk orang lain
+Tiap orang punya Google Sheet sendiri, Apps Script sendiri, PIN sendiri, dan link pribadi sendiri.
+Halaman utama tidak menampilkan data siapa pun; data hanya terbuka lewat link pribadi + PIN.
 
 1. Buat salinan template: https://docs.google.com/spreadsheets/d/1h1Ec4m9irz8QHPqemkbpoVq0e4HBReBwWHqUxC3aUzI/copy
-2. Pasang Apps Script di salinan itu (langkah di atas).
-3. Buka dashboard → Profil → Koneksi → tempel URL `/exec`. **Salin link berbagi** membuat link yang langsung memuat koneksi tersebut.
+2. Di salinan itu: **Ekstensi → Apps Script**, hapus isi `Code.gs`, tempel [`apps-script/Code.gs`](apps-script/Code.gs).
+3. Ganti `ganti-pin-ini` dengan PIN pilihan (beda untuk tiap orang), lalu **Simpan**.
+4. **Terapkan → Deployment baru** → jenis **Aplikasi web**, jalankan sebagai **Saya**, akses **Siapa saja** → **Terapkan** dan izinkan.
+5. Buka dashboard, tempel URL `/exec` di Profil → Hubungkan, lalu **Salin link pribadi**. Link itu membuka dashboard orang tersebut di perangkat mana pun (tetap minta PIN).
+
+Melihat, menyimpan, dan menghapus data wajib PIN. Tanpa PIN, Apps Script hanya memberi kata kunci pencarian lowongan
+(posisi, jurusan, pendidikan, lokasi, level, skill) untuk robot feed. Sheet boleh tetap privat.
+
+Memperbarui Apps Script: tempel kode baru, isi PIN lagi, Simpan, lalu **Terapkan → Kelola deployment → ✎ Edit → Versi: Versi baru → Terapkan** (URL tetap sama).
 
 ## Feed lowongan otomatis
 
-`.github/workflows/jobs.yml` menjalankan `scripts/fetch-jobs.mjs` setiap 8 jam. Skrip membaca tab Profil, mencari lowongan sesuai target posisi + jurusan + lokasi, lalu menyimpan hasilnya di `data/jobs.json`. Dashboard menghitung skor kecocokan di browser dari profil terbaru.
+`.github/workflows/jobs.yml` menjalankan `scripts/fetch-jobs.mjs` setiap 8 jam. Untuk tiap URL Apps Script di secret `FEEDS`,
+skrip membaca kata kunci pencarian, mencari lowongan, lalu menyimpan `data/jobs-<sidik>.json`. Nama file adalah potongan hash SHA-256
+dari URL Apps Script, jadi URL-nya tidak dipublikasikan. Dashboard menghitung skor kecocokan di browser dari profil lengkap.
 
-Sumber aktif bila kunci API dipasang sebagai **repository secret** (Settings → Secrets and variables → Actions):
+| Secret | Isi |
+|---|---|
+| `FEEDS` | URL Apps Script `/exec`, satu per baris (satu per orang) |
+| `RAPIDAPI_KEY` | Kunci [JSearch di RapidAPI](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch): LinkedIn, Indeed, Glints, JobStreet, dll. Kuota gratis dibagi rata ke semua orang |
+| `JOOBLE_KEY` | Opsional, [Jooble API](https://jooble.org/api/about) |
 
-| Secret | Layanan | Catatan |
-|---|---|---|
-| `RAPIDAPI_KEY` | [JSearch di RapidAPI](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) | Mengumpulkan lowongan dari LinkedIn, Indeed, Glints, JobStreet, Glassdoor, dll. lewat Google for Jobs. Paket gratis cukup untuk 2 pencarian per run |
-| `JOOBLE_KEY` | [Jooble API](https://jooble.org/api/about) | Opsional, agregator lowongan tambahan |
-
-Skrip membaca Profil lewat URL Apps Script di `config.js` (atau repository variable `API_URL`), dengan cadangan CSV publik dari `SHEET_ID`. Jalankan manual lewat tab Actions → Update lowongan → Run workflow.
+Jalankan manual lewat tab Actions → Update lowongan → Run workflow.
 
 ## Teknis
 

@@ -4,12 +4,12 @@
 
 /* ---------- Konfigurasi bawaan ---------- */
 const CFG = window.ES_CONFIG || {};
-const DEFAULT_SHEET = CFG.sheet || "https://docs.google.com/spreadsheets/d/1jxp4xgO8mVy23-HSZC1b8GjGGg5xCiRzZAWhn-0sCik/edit";
+const DEFAULT_SHEET = CFG.sheet || ""; // kosong: halaman utama tidak menampilkan data siapa pun
 const DEFAULT_API = CFG.api || "";
 const SCRIPT_URL = "https://github.com/raihanhafidh/easy-seeking/blob/main/apps-script/Code.gs";
 const TEMPLATE_ID = "1h1Ec4m9irz8QHPqemkbpoVq0e4HBReBwWHqUxC3aUzI"; // template kosong untuk pengguna lain
 const STORE = "easy-seeking.v2";
-const FEED_URL = /localhost|127\.0\.0\.1/.test(location.hostname) ? "data/jobs.json" : "https://raw.githubusercontent.com/raihanhafidh/easy-seeking/main/data/jobs.json";
+const FEED_BASE = /localhost|127\.0\.0\.1/.test(location.hostname) ? "data/" : "https://raw.githubusercontent.com/raihanhafidh/easy-seeking/main/data/";
 const DAY = 864e5;
 const M = window.ESMatch;
 
@@ -26,11 +26,12 @@ function loadConn() {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) {}
   const qs = new URLSearchParams(location.search);
-  let sheet = s.sheet || DEFAULT_SHEET, api = s.api || DEFAULT_API;
+  let sheet = s.sheet || DEFAULT_SHEET, api = s.api || DEFAULT_API, pin = s.pin || "";
   const q = qs.get("sheet"), qa = qs.get("api");
   if (q) sheet = q.startsWith("http") ? q : `https://docs.google.com/spreadsheets/d/${q}/edit`;
-  if (qa) api = qa;
-  return { sheet, api, pin: s.pin || "" };
+  // link pribadi: PIN lama tidak dipakai untuk koneksi lain
+  if (qa && qa !== api) { api = qa; pin = ""; sheet = ""; }
+  return { sheet, api, pin, fromLink: !!(q || qa) };
 }
 function saveConn() { localStorage.setItem(STORE, JSON.stringify({ sheet: state.sheet, api: state.api, pin: state.pin })); }
 function sheetParts(url) {
@@ -56,7 +57,7 @@ function parseCSV(text) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows.map(r => r.map(c => c.trim()));
 }
-const NOT_CONNECTED = "Dashboard belum terhubung ke Google Sheet. Buka bagian Profil lalu ikuti langkah “Hubungkan ke Google Sheet”.";
+const NOT_CONNECTED = "Buka link pribadimu untuk melihat dashboard, atau hubungkan Google Sheet-mu di bagian Profil.";
 async function fetchTab(id, sheet) {
   const url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=0${sheet ? `&sheet=${encodeURIComponent(sheet)}` : ""}&_=${Date.now()}`;
   let res;
@@ -134,6 +135,7 @@ const STAGE_RANK = { draft: 0, terkirim: 1, tes: 2, hr: 3, user: 4, offer: 5, di
 const normStatus = s => STATUS.find(x => x.re.test(String(s || ""))) || STATUS[STATUS.length - 1];
 
 const CLUSTERS = [
+  { name: "Hukum", re: /legal|hukum|paralegal|notaris|ppat|compliance|kepatuhan|contract|kontrak|lawyer|advokat|litigasi|industrial relation/i, related: ["Legal Staff", "Legal Officer", "Paralegal", "Compliance Officer", "Contract Administrator"] },
   { name: "Customer Service", re: /customer|\bcs\b|support|service|call ?center|helpdesk/i, related: ["Customer Service", "Customer Support", "Admin Online Shop", "Customer Success"] },
   { name: "Admin & Operasional", re: /admin|administrasi|pengadministrasian|operasional|data entry|sekretaris|office/i, related: ["Staf Administrasi", "Admin Marketplace", "Data Entry", "Admin Kantor"] },
   { name: "Konten & Kreatif", re: /content|konten|creator|social media|sosmed|copywrit|video|kreatif|creative|strategist/i, related: ["Content Creator", "Social Media Specialist", "Copywriter", "Video Editor"] },
@@ -186,29 +188,40 @@ function toApps(rows, rowNums) {
 }
 
 /* Mode utama: Apps Script web app (baca + tulis). Cadangan: CSV publik (hanya baca). */
-async function fetchApi(api) {
-  let res, j = null;
-  try { res = await fetch(`${api}${api.includes("?") ? "&" : "?"}action=read&_=${Date.now()}`); j = await res.json(); }
-  catch (e) { throw new Error("Tidak bisa terhubung ke Apps Script. Cek URL web app di Profil → Koneksi, dan pastikan aksesnya “Siapa saja”."); }
-  if (!j.ok) throw new Error(j.error || "Apps Script mengembalikan galat.");
+const lockedErr = msg => Object.assign(new Error(msg || "Masukkan PIN untuk membuka dashboard."), { locked: true });
+async function apiRequest(payload) {
+  let j;
+  try {
+    const res = await fetch(state.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...payload, pin: state.pin }) });
+    j = await res.json();
+  } catch (e) { throw new Error("Tidak bisa terhubung ke Apps Script. Cek URL web app-nya, dan pastikan aksesnya “Siapa saja”."); }
+  if (!j.ok) {
+    if (/PIN salah/.test(j.error || "")) { state.pin = ""; saveConn(); throw lockedErr("PIN salah. Coba lagi."); }
+    throw new Error(j.error || "Apps Script mengembalikan galat.");
+  }
   return j;
+}
+async function readApi() {
+  if (!state.pin) throw lockedErr();
+  try { state.oldScript = false; return await apiRequest({ action: "read" }); }
+  catch (e) {
+    if (!/Aksi tidak dikenal/.test(e.message)) throw e;
+    // Apps Script versi lama: baca tanpa PIN, sarankan pembaruan
+    state.oldScript = true;
+    const j = await (await fetch(`${state.api}?action=read&_=${Date.now()}`)).json();
+    if (!j.ok) throw new Error(j.error);
+    return j;
+  }
 }
 async function apiPost(payload) {
   if (!state.api) { openConnect(); throw new Error("Hubungkan dashboard ke Google Sheet dulu supaya bisa menyimpan."); }
-  let pin = state.pin;
-  if (!pin) { pin = (prompt("Masukkan PIN Easy Seeking untuk menyimpan perubahan:") || "").trim(); if (!pin) throw new Error("Penyimpanan dibatalkan."); }
-  let j;
-  try {
-    const res = await fetch(state.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...payload, pin }) });
-    j = await res.json();
-  } catch (e) { throw new Error("Gagal menghubungi Apps Script. Coba lagi sebentar."); }
-  if (!j.ok) { if (/PIN/.test(j.error || "")) { state.pin = ""; saveConn(); } throw new Error(j.error || "Gagal menyimpan."); }
-  state.pin = pin; saveConn();
-  return j;
+  if (!state.pin) { showLock(); throw lockedErr(); }
+  try { return await apiRequest(payload); }
+  catch (e) { if (e.locked) showLock(e.message); throw e; }
 }
 async function fetchAll(conn) {
   if (conn.api) {
-    const j = await fetchApi(conn.api);
+    const j = await readApi();
     const head = j.columns.map(c => c.name);
     return {
       profile: parseProfile(j.profile.map(f => [f.label, f.value])),
@@ -550,16 +563,16 @@ function renderSetup() {
   const card = $("#setupCard");
   card.hidden = state.schema.live;
   if (state.schema.live) return;
-  card.innerHTML = `<span class="k">Satu kali saja · ±3 menit</span><h4>Hubungkan ke Google Sheet supaya semua bisa diisi dari sini</h4>
+  card.innerHTML = `<span class="k">Dashboard pribadi · sekali pasang ±3 menit</span><h4>Buat dashboard Easy Seeking milikmu</h4>
     <ol>
-      <li>Buka <a href="${esc(profileUrl().replace("#gid=101", ""))}" target="_blank" rel="noopener">Google Sheet tracker ↗</a>, lalu menu <b>Ekstensi → Apps Script</b>.</li>
+      <li>Buat <a href="https://docs.google.com/spreadsheets/d/${TEMPLATE_ID}/copy" target="_blank" rel="noopener">salinan template ↗</a> (atau buka Google Sheet-mu), lalu menu <b>Ekstensi → Apps Script</b>.</li>
       <li>Hapus isi <code>Code.gs</code>, lalu tempel kode penghubung. <button type="button" class="linkish" id="copyCode">Salin kode</button> · <a href="${SCRIPT_URL}" target="_blank" rel="noopener">lihat kode ↗</a></li>
       <li>Ganti <code>ganti-pin-ini</code> di baris atas dengan PIN pilihanmu, lalu tekan <b>Simpan</b>.</li>
       <li><b>Terapkan → Deployment baru</b> → jenis <b>Aplikasi web</b>, “Jalankan sebagai” <b>Saya</b>, “Yang memiliki akses” <b>Siapa saja</b> → <b>Terapkan</b>, lalu izinkan aksesnya.</li>
       <li>Salin <b>URL aplikasi web</b> (berakhiran <code>/exec</code>) dan tempel di bawah.</li>
     </ol>
     <form id="quickConn" class="quick"><input name="api" placeholder="https://script.google.com/macros/s/…/exec" required autocomplete="off"><button class="btn-pill dark">Hubungkan</button></form>
-    <p class="muted small">Setelah terhubung, Google Sheet boleh tetap privat. Orang lain bisa melihat dashboard, tapi hanya yang tahu PIN yang bisa mengubah data.</p>`;
+    <p class="muted small">Google Sheet boleh tetap privat. Data hanya terbuka dengan PIN, jadi tiap orang hanya bisa melihat dashboard miliknya. Sudah punya link pribadi? Cukup buka link itu.</p>`;
 }
 function openConnect() {
   const t = state.schema.live ? $("#connBox") : $("#setupCard");
@@ -722,29 +735,45 @@ function observeReveals() {
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3200); }
 
 /* ---------- Alur utama ---------- */
+async function feedId(api) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(api.trim()));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+}
 async function loadFeed() {
-  // raw.githubusercontent selalu memuat commit terbaru dari bot; fallback ke salinan di Pages
-  const srcs = [FEED_URL, `data/jobs.json?_=${Date.now()}`];
-  for (const u of srcs) {
+  // tiap orang punya file lowongan sendiri, dinamai dari sidik URL Apps Script-nya (URL-nya sendiri tidak dipublikasikan)
+  state.feed = null;
+  if (!state.api) return;
+  const name = `jobs-${await feedId(state.api)}.json`;
+  for (const u of [FEED_BASE + name, `data/${name}?_=${Date.now()}`]) {
     try { const r = await fetch(u, { cache: "no-store" }); if (r.ok) { state.feed = await r.json(); return; } } catch (e) {}
   }
-  state.feed = null;
 }
 async function sync(showToast) {
   $("#refreshBtn").textContent = "↻ Memuat…";
   try {
+    if (!state.api && !state.sheet) throw Object.assign(new Error(NOT_CONNECTED), { welcome: true });
     const [{ profile, apps, schema, sheetUrl }] = await Promise.all([fetchAll(state), loadFeed()]);
     state.apps = apps; state.profile = { weekly: 10, ...profile }; state.schema = schema;
-    if (sheetUrl && !new URLSearchParams(location.search).get("sheet")) state.sheet = sheetUrl;
-    renderAll();
+    if (sheetUrl) { state.sheet = sheetUrl; saveConn(); }
+    hideLock(); renderAll();
     $("#syncStamp").textContent = `Sinkron ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`;
-    if (showToast) toast(`✦ ${apps.length} lamaran & profil disinkronkan`);
+    if (state.oldScript) toast("Apps Script-mu versi lama: data masih bisa dibaca tanpa PIN. Perbarui kodenya (lihat Profil → Koneksi).");
+    else if (showToast) toast(`✦ ${apps.length} lamaran & profil disinkronkan`);
   } catch (err) {
-    console.error(err);
-    state.apps = []; state.schema = { profile: [], columns: [], live: false }; renderAll();
-    $("#heroLede").textContent = err.message; toast(err.message);
+    if (!err.locked && !err.welcome) console.error(err);
+    state.apps = []; state.profile = { weekly: 10 }; state.feed = null; state.schema = { profile: [], columns: [], live: false }; renderAll();
+    $("#heroLede").textContent = err.message;
+    $("#syncStamp").textContent = err.locked ? "Terkunci" : "Belum terhubung";
+    if (err.locked) showLock(state.lockTried ? err.message : "");
+    else if (!err.welcome) toast(err.message);
   } finally { $("#refreshBtn").textContent = "↻ Sinkron"; }
 }
+function showLock(msg = "") {
+  const l = $("#lock"); l.hidden = false; $("#lockErr").textContent = msg;
+  const i = $("#lockForm").elements.pin; i.value = ""; setTimeout(() => i.focus(), 50);
+  lenis && lenis.stop();
+}
+function hideLock() { $("#lock").hidden = true; lenis && lenis.start(); }
 
 function bind() {
   $("#refreshBtn").onclick = () => sync(true);
@@ -767,13 +796,15 @@ function bind() {
   $("#addApp").onclick = () => openAppForm(null);
   $("#editProfileBtn").onclick = openProfileForm;
   const connect = (api, extra = {}) => {
-    state.api = String(api || "").trim(); Object.assign(state, extra); saveConn();
+    api = String(api || "").trim();
+    if (api !== state.api && !("pin" in extra)) extra.pin = "";
+    state.api = api; Object.assign(state, extra); saveConn();
     history.replaceState(null, "", location.pathname + location.hash);
     state.role = null; return sync(true);
   };
   $("#connForm").onsubmit = e => {
     e.preventDefault(); const v = formValues(e.target);
-    connect(v.api, { sheet: v.sheet || DEFAULT_SHEET, pin: v.pin });
+    connect(v.api, { sheet: v.sheet, pin: v.pin });
   };
   $("#setupCard").onclick = async e => {
     if (e.target.id !== "copyCode") return;
@@ -781,17 +812,24 @@ function bind() {
     catch { window.open(SCRIPT_URL, "_blank", "noopener"); }
   };
   $("#setupCard").onsubmit = e => { if (e.target.id === "quickConn") { e.preventDefault(); connect(formValues(e.target).api); } };
-  $("#resetBtn").onclick = () => { localStorage.removeItem(STORE); history.replaceState(null, "", location.pathname); Object.assign(state, loadConn()); sync(true); };
+  const resetConn = () => { localStorage.removeItem(STORE); history.replaceState(null, "", location.pathname); Object.assign(state, loadConn()); hideLock(); sync(false); };
+  $("#resetBtn").onclick = resetConn;
+  $("#lockSwitch").onclick = resetConn;
+  $("#lockForm").onsubmit = e => {
+    e.preventDefault(); state.pin = e.target.elements.pin.value.trim(); state.lockTried = true;
+    $("#lockErr").textContent = "Membuka…"; saveConn(); sync(false);
+  };
   $("#shareBtn").onclick = async () => {
     const { id } = sheetParts(state.sheet), qs = new URLSearchParams();
-    if (state.api && state.api !== DEFAULT_API) qs.set("api", state.api); else if (id && state.sheet !== DEFAULT_SHEET) qs.set("sheet", id);
+    if (state.api) qs.set("api", state.api); else if (id) qs.set("sheet", id);
     const url = `${location.origin}${location.pathname}${qs.toString() ? "?" + qs : ""}`;
-    try { await navigator.clipboard.writeText(url); toast("Link berbagi disalin ✦"); } catch { prompt("Salin link ini:", url); }
+    try { await navigator.clipboard.writeText(url); toast("Link pribadi disalin ✦ PIN tidak ikut tersalin"); } catch { prompt("Salin link ini:", url); }
   };
 }
 
 function init() {
   const d = new Date(); $("#edition").textContent = `Edisi ${d.toLocaleDateString("id-ID", { month: "long" })} ’${String(d.getFullYear()).slice(2)}`;
+  if (CONN.fromLink) { saveConn(); history.replaceState(null, "", location.pathname + location.hash); }
   tear(); stars(); smoothScroll(); introScroll(); bind(); observeReveals();
   $$(".chap-head h2, .serif-xl").forEach(h => h.classList.add("reveal"));
   sync(false);

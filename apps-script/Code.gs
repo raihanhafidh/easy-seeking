@@ -6,15 +6,22 @@
  *   Jalankan sebagai: Saya · Yang memiliki akses: Siapa saja → Terapkan → salin URL /exec.
  * Tempel URL itu di dashboard (Profil → Koneksi).
  *
- * Membaca data tidak perlu PIN (dashboard bisa dilihat orang lain).
- * Menyimpan atau menghapus data wajib PIN.
+ * Melihat, menyimpan, dan menghapus data wajib PIN.
+ * Tanpa PIN hanya kata kunci pencarian lowongan (posisi, jurusan, lokasi) yang bisa dibaca,
+ * dipakai robot feed lowongan. Nama, deskripsi diri, dan data lamaran tidak ikut.
+ *
+ * Versi 2. Kalau memperbarui dari versi lama: tempel ulang, isi PIN lagi, Simpan,
+ * lalu Terapkan → Kelola deployment → ✎ Edit → Versi: Versi baru → Terapkan (URL tetap sama).
  */
 const PIN = "ganti-pin-ini";          // ← ganti dengan PIN rahasia, minimal 4 karakter
 const TAB_PROFIL = "Profil", TAB_LAMARAN = "Lamaran";
 const PROFIL_HEADER_ROW = 4;          // baris "Data | Isi | Petunjuk"
 
 function doGet(e) {
-  return run_(() => read_());
+  return run_(() => {
+    if (e && e.parameter && e.parameter.action === "terms") return searchTerms_();
+    throw new Error("Butuh PIN. Buka dashboard Easy Seeking untuk melihat data.");
+  });
 }
 
 function doPost(e) {
@@ -26,6 +33,7 @@ function doPost(e) {
     lock.waitLock(20000);
     try {
       if (body.action === "checkPin") return { ok: true };
+      if (body.action === "read") return read_();
       if (body.action === "saveProfile") return saveProfile_(body.values || {});
       if (body.action === "saveApp") return saveApp_(body);
       if (body.action === "deleteApp") return deleteApp_(body);
@@ -80,6 +88,14 @@ function read_() {
   const rows = lastRow > 1 ? lm.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues()
     .map((r, i) => ({ row: i + 2, values: r })).filter(x => x.values.some(String)) : [];
   return { name: ss.getName(), url: ss.getUrl(), profile, columns, rows, updatedAt: new Date().toISOString() };
+}
+
+/** Hanya data yang dibutuhkan untuk mencari lowongan. */
+function searchTerms_() {
+  const keep = /lokasi|target posisi|jurusan|pendidikan terakhir|level pengalaman|sistem kerja|skill|bidang yang diminati/i;
+  const pf = sheet_(TAB_PROFIL), n = pf.getLastRow() - PROFIL_HEADER_ROW;
+  const vals = n > 0 ? pf.getRange(PROFIL_HEADER_ROW + 1, 1, n, 2).getDisplayValues() : [];
+  return { profile: vals.filter(r => keep.test(r[0])).map(r => ({ label: r[0], value: r[1] })) };
 }
 
 function saveProfile_(values) {

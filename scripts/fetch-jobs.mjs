@@ -6,12 +6,12 @@
 //   JOOBLE_KEY    → Jooble (agregator lowongan, termasuk Indonesia)
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { createHash } from "node:crypto";
 const require = createRequire(import.meta.url);
 const { ESMatch: M } = require("../match.js");
 
-const SHEET_ID = process.env.SHEET_ID || "1jxp4xgO8mVy23-HSZC1b8GjGGg5xCiRzZAWhn-0sCik";
-const OUT = new URL("../data/jobs.json", import.meta.url);
-const JSEARCH_PER_RUN = +(process.env.JSEARCH_QUERIES_PER_RUN || 2); // jaga kuota gratis (~200 request/bulan)
+// Kuota gratis JSearch ~200 request/bulan = ±2 per run (3 run/hari). Dibagi rata ke semua orang.
+const JSEARCH_BUDGET = +(process.env.JSEARCH_QUERIES_PER_RUN || 2);
 const KEEP_DAYS = 30, MAX_JOBS = 250;
 
 function parseCSV(t) {
@@ -26,23 +26,16 @@ function parseCSV(t) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
-async function apiUrl() {
-  if (process.env.API_URL) return process.env.API_URL;
-  try { return ((await readFile(new URL("../config.js", import.meta.url), "utf8")).match(/api:\s*"([^"]*)"/) || [])[1] || ""; } catch { return ""; }
-}
-async function readProfile() {
-  let rows;
-  const api = await apiUrl();
-  if (api) {
-    const j = await (await fetch(`${api}${api.includes("?") ? "&" : "?"}action=read`)).json();
-    if (!j.ok) throw new Error(`Apps Script: ${j.error}`);
-    rows = j.profile.map(f => [f.label, f.value]);
-  } else {
-    const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=Profil`);
-    const txt = await r.text();
-    if (!r.ok || /^\s*</.test(txt)) throw new Error("Profil tidak bisa dibaca: isi URL Apps Script di config.js, atau buka akses sheet ke siapa saja yang punya link.");
-    rows = parseCSV(txt);
-  }
+// Daftar URL Apps Script (satu per orang), dari repository secret FEEDS: dipisah baris baru, spasi, atau koma.
+const FEEDS = String(process.env.FEEDS || "").split(/[\s,]+/).filter(u => /^https:\/\/script\.google\.com\//.test(u));
+const feedId = url => createHash("sha256").update(url.trim()).digest("hex").slice(0, 16);
+
+async function readProfile(api) {
+  // v2: ?action=terms (tanpa PIN, hanya kata kunci pencarian). v1: ?action=read.
+  let j = await (await fetch(`${api}?action=terms`)).json();
+  if (!j.ok || !j.profile) j = await (await fetch(`${api}?action=read`)).json();
+  if (!j.ok || !j.profile) throw new Error(`profil tidak terbaca (${j.error || "format tidak dikenal"})`);
+  const rows = j.profile.map(f => [f.label, f.value]);
   const get = re => (rows.find(row => re.test(row[0] || "")) || [])[1]?.trim() || "";
   return {
     location: get(/lokasi/i), roles: get(/target posisi/i), major: get(/jurusan/i), eduLevel: get(/pendidikan terakhir/i),
@@ -81,10 +74,11 @@ async function jooble(role, loc) {
   }));
 }
 
-async function main() {
+async function runFeed(api, perRun) {
+  const OUT = new URL(`../data/jobs-${feedId(api)}.json`, import.meta.url);
   let prev = { jobs: [] };
   try { prev = JSON.parse(await readFile(OUT, "utf8")); } catch {}
-  const p = await readProfile();
+  const p = await readProfile(api);
   const loc = M.list(p.location)[0] || "Indonesia";
   const qs = queries(p), fresh = /fresh|kurang/i.test(p.level) || !p.level;
   const status = {}, found = [];
@@ -92,7 +86,7 @@ async function main() {
   if (process.env.RAPIDAPI_KEY) {
     // rotasi query antar-run supaya semua posisi kebagian tanpa menghabiskan kuota
     const slot = Math.floor(Date.now() / (8 * 3600e3));
-    const pick = Array.from({ length: Math.min(JSEARCH_PER_RUN, qs.length) }, (_, i) => qs[(slot * JSEARCH_PER_RUN + i) % qs.length]);
+    const pick = Array.from({ length: Math.min(perRun, qs.length) }, (_, i) => qs[(slot * perRun + i) % qs.length]);
     try { for (const q of pick) found.push(...await jsearch(q, loc, fresh)); status.jsearch = `ok: ${pick.join(", ")}`; }
     catch (e) { status.jsearch = `error: ${e.message}`; }
   } else status.jsearch = "no-key";
@@ -111,9 +105,19 @@ async function main() {
   const T = M.profileTerms(p);
   const jobs = [...map.values()].map(j => ({ ...j, score: M.scoreJob(j, T).score }))
     .sort((a, b) => b.score - a.score || new Date(b.postedAt || b.firstSeen) - new Date(a.postedAt || a.firstSeen)).slice(0, MAX_JOBS);
-
-  await mkdir(new URL("../data/", import.meta.url), { recursive: true });
   await writeFile(OUT, JSON.stringify({ generatedAt: now, location: loc, queries: qs, status, added: found.length, jobs }, null, 1));
-  console.log(`queries=${qs.join(" | ")} loc=${loc} found=${found.length} total=${jobs.length}`, status);
+  console.log(`[${feedId(api)}] queries=${qs.join(" | ")} loc=${loc} found=${found.length} total=${jobs.length}`, status);
+}
+
+async function main() {
+  if (!FEEDS.length) { console.log("FEEDS kosong: isi repository secret FEEDS dengan URL Apps Script (satu per baris)."); return; }
+  await mkdir(new URL("../data/", import.meta.url), { recursive: true });
+  const perRun = Math.max(1, Math.floor(JSEARCH_BUDGET / FEEDS.length));
+  let failed = 0;
+  for (const api of FEEDS) {
+    try { await runFeed(api, perRun); }
+    catch (e) { failed++; console.error(`[${feedId(api)}] gagal: ${e.message}`); }
+  }
+  if (failed === FEEDS.length) process.exit(1);
 }
 main().catch(e => { console.error(e); process.exit(1); });
