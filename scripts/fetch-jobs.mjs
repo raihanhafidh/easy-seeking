@@ -66,6 +66,7 @@ async function jsearch(role, loc, fresh) {
   if (!r.ok) throw new Error(`JSearch ${r.status} ${(await r.text()).slice(0, 160)}`);
   const body = await r.json();
   const data = Array.isArray(body.data) ? body.data : body.data?.jobs || body.jobs || [];
+  if (!data.length) console.log(`JSearch "${role}" kosong; bentuk respon:`, JSON.stringify(body).slice(0, 300));
   return data.map(j => ({
     title: j.job_title, company: j.employer_name, location: [j.job_city, j.job_state].filter(Boolean).join(", ") || j.job_country,
     url: j.job_apply_link || j.job_google_link, source: "JSearch", via: j.job_publisher || "Google Jobs",
