@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-03T14:12:41.234Z",
+ "generatedAt": "2026-12-04T08:56:17.036Z",
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
   "Asisten Apoteker"
  ],
  "status": {
-  "jsearch": "ok: Asisten Apoteker",
+  "jsearch": "ok: Admin Klinik",
   "jooble": "no-key"
  },
- "added": 10,
+ "added": 0,
  "jobs": [
   {
    "title": "Asisten Apoteker",
