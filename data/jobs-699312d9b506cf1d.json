@@ -1,16 +1,32 @@
 {
- "generatedAt": "2026-12-05T17:09:23.038Z",
+ "generatedAt": "2026-12-06T07:24:07.701Z",
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
   "Asisten Apoteker"
  ],
  "status": {
-  "jsearch": "ok: Admin Klinik",
+  "jsearch": "ok: Asisten Apoteker",
   "jooble": "no-key"
  },
- "added": 0,
+ "added": 10,
  "jobs": [
+  {
+   "title": "Asisten Apoteker - Radiografer - Analis Laboratorium - Staf Keuangan",
+   "company": "RSU Griya Mahardhika Yogyakarta",
+   "location": "Yogyakarta City, Special Region of Yogyakarta",
+   "url": "https://bebee.com/id/jobs/asisten-apoteker-radiografer-analis-laboratorium-staf-keuangan-rsu-griya-mahardhika-yogyakarta-yogya--t7xk-947423209",
+   "source": "JSearch",
+   "via": "BeBee",
+   "postedAt": null,
+   "type": "",
+   "remote": false,
+   "description": "Syarat Pekerjaan • Asisten Apoteker (min D3 Farmasi) • Radiografer (min D3 Radiologi) • Staf Keuangan (SMK Akuntansi/D1 Akuntansi) • Analis Laboratorium (D3 Analis Kesehatan) • Freshgraduate/pengalaman • Jujur • Bersedia bekerja dalam shift • Kirim email dengan subject sesuai lamaran yang dituju",
+   "query": "Asisten Apoteker",
+   "firstSeen": "2026-12-06T07:24:07.701Z",
+   "id": "https://bebee.com/id/jobs/asisten-apoteker-radiografer-analis-laboratorium-staf-keuangan-rsu-griya-mahardhika-yogyakarta-yogya--t7xk-947423209",
+   "score": 63
+  },
   {
    "title": "Asisten Apoteker",
    "company": "PT Segara Madu Indonesia",
@@ -42,6 +58,22 @@
    "firstSeen": "2026-12-03T14:02:59.826Z",
    "id": "https://glints.com/id/opportunities/jobs/asisten-apoteker/001ee351-34b9-40d4-919f-f6ef2b23d55a",
    "score": 63
+  },
+  {
+   "title": "Apoteker: Dispensing & Konseling | Peran Manajerial",
+   "company": "Apotek Anugerah",
+   "location": "Special Region of Yogyakarta",
+   "url": "https://www.jobleads.com/id/job/apoteker-dispensing-konseling-peran-manajerial--daerah-istimewa-yogyakarta--e935fbcc55831f695512b869034763e57",
+   "source": "JSearch",
+   "via": "JobLeads",
+   "postedAt": null,
+   "type": "",
+   "remote": false,
+   "description": "Apotek Anugerah di Yogyakarta membuka peluang kerja bagi tenaga farmasi yang bersedia bekerja dalam sistem kontrak dan shift. Domisili di wilayah Yogyakarta diperlukan, serta kemampuan menggunakan komputer sejak awal penempatan di cabang manapun. Kandidat diutamakan memiliki pengalaman di apotek, namun Fresh Graduate dipersilakan melamar. Wajib melampirkan surat pengalaman kerja/kelulusan dan persetujuan bekerja dari orangtua atau pasangan bagi yang sudah menikah. Qualifications • Berpengalaman diutamakan/pernah kerja di apotek. • Fresh Graduate Welcome. • Domisili Yogyakarta dan sekitarnya. • Wajib bisa menggunakan komputer. • Wajib menyertakan surat pengalaman kerja/kelulusan dan surat persetujuan bekerja dari orangtua/suami-istri. Responsibilities • Pelayanan Resep dan Peracikan Obat (Dispensing). • Pelayanan Informasi dan Konseling. • Peran Manajerial dan Profesional.",
+   "query": "Asisten Apoteker",
+   "firstSeen": "2026-12-06T07:24:07.701Z",
+   "id": "https://www.jobleads.com/id/job/apoteker-dispensing-konseling-peran-manajerial--daerah-istimewa-yogyakarta--e935fbcc55831f695512b869034763e57",
+   "score": 41
   },
   {
    "title": "Apoteker Penanggungjawab Apotek",
@@ -202,6 +234,22 @@
    "firstSeen": "2026-12-03T14:02:59.826Z",
    "id": "https://glints.com/id/opportunities/jobs/tenaga-teknis-kefarmasian/26ddd998-89b9-4dd2-ae1e-daf4428339ad",
    "score": 18
+  },
+  {
+   "title": "Pharmacist in Charge",
+   "company": "PT. TOL Supplements",
+   "location": "Yogyakarta City, Special Region of Yogyakarta",
+   "url": "https://www.jobleads.com/id/job/pharmacist-in-charge--kota-yogyakarta--e6741f0392a6b839d6fccbc7026fc9012",
+   "source": "JSearch",
+   "via": "JobLeads",
+   "postedAt": null,
+   "type": "",
+   "remote": false,
+   "description": "PT. TOL Supplements sedang mencari tenaga apoteker untuk bergabung sebagai apoteker profesional. Pelamar wajib lulusan Pendidikan Profesi Apoteker (S.Farm., Apt.) dan memiliki STRA yang masih berlaku. Fresh graduate dipersilakan melamar. Kandidat diharapkan teliti, jujur, disiplin, bertanggung jawab, serta memiliki kemampuan komunikasi dan kerja sama tim yang baik. Proses seleksi menilai komitmen belajar dan berkembang bersama tim kami. Qualifications • Lulusan Pendidikan Profesi Apoteker (S.Farm., Apt.). • STRA masih berlaku. • Fresh graduate dipersilakan melamar. • Teliti, jujur, disiplin, dan bertanggung jawab.",
+   "query": "Asisten Apoteker",
+   "firstSeen": "2026-12-06T07:24:07.701Z",
+   "id": "https://www.jobleads.com/id/job/pharmacist-in-charge--kota-yogyakarta--e6741f0392a6b839d6fccbc7026fc9012",
+   "score": 8
   }
  ]
 }
