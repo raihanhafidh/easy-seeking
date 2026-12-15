@@ -1,16 +1,32 @@
 {
- "generatedAt": "2026-12-14T06:24:18.151Z",
+ "generatedAt": "2026-12-15T04:59:52.823Z",
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
   "Asisten Apoteker"
  ],
  "status": {
-  "jsearch": "ok: Asisten Apoteker",
+  "jsearch": "ok: Admin Klinik",
   "jooble": "no-key"
  },
- "added": 7,
+ "added": 3,
  "jobs": [
+  {
+   "title": "Administrator Klinik Hewan (Full Time) - Sleman, DI Yogyakarta",
+   "company": "Private Advertiser",
+   "location": "Sleman Regency, Special Region of Yogyakarta",
+   "url": "https://annmqtx.blogspot.com/?jobs=en-job-administrator-klinik-hewan-full-time-1780905722629",
+   "source": "JSearch",
+   "via": "Annmqtx.blogspot.com",
+   "postedAt": "2026-12-13T00:00:00.000Z",
+   "type": "",
+   "remote": false,
+   "description": "Bergabunglah dengan tim kami di klinik hewan terpercaya di Sleman, DI Yogyakarta sebagai Administrator Klinik Hewan! Kami mencari individu yang terorganisir, berorientasi pada layanan pelanggan, dan bersemangat dalam mendukung operasional klinik hewan modern. Posisi ini menawarkan gaji kompetitif, asuransi kesehatan, dan kesempatan pengembangan karier di industri kesehatan hewan yang berkembang pesat. Sebagai Administrator Klinik Hewan, Anda akan menjadi wajah pertama klinik kami, memastikan pengalaman yang menyenangkan bagi pemilik hewan peliharaan dan dokter hewan. Anda akan bertanggung jawab atas manajemen administrasi harian, penjadwalan janji temu, pengelolaan catatan medis, dan koordinasi dengan tim dokter hewan. Lingkungan kerja yang dinamis dan suportif ini sangat ideal bagi mereka yang ingin berkontribusi langsung pada kesejahteraan hewan sambil mengembangkan keterampilan admini",
+   "query": "Admin Klinik",
+   "firstSeen": "2026-12-15T04:59:52.823Z",
+   "id": "https://annmqtx.blogspot.com/",
+   "score": 63
+  },
   {
    "title": "Sozo Skin - Asisten Apoteker (Yogyakarta Bantul)",
    "company": "SEVEN Retail Group",
@@ -169,6 +185,22 @@
    "query": "Admin Klinik",
    "firstSeen": "2026-12-13T00:00:43.858Z",
    "id": "https://bebee.com/id/jobs/perawat-klinik-kecantikan-pt-derma-rich-wellnes-yogyakarta--techmap_id_96416934",
+   "score": 41
+  },
+  {
+   "title": "Perawat Estetika Klinik dengan Teknologi Treatment Modern",
+   "company": "PT Derma Rich Wellnes",
+   "location": "Yogyakarta City, Special Region of Yogyakarta",
+   "url": "https://www.jobleads.com/id/job/perawat-estetika-klinik-dengan-teknologi-treatment-modern--kota-yogyakarta--e59ed66dc3ba107f51b020a0659c0bf11",
+   "source": "JSearch",
+   "via": "JobLeads",
+   "postedAt": "2026-12-11T00:00:00.000Z",
+   "type": "",
+   "remote": false,
+   "description": "PT Derma Rich Wellnes' mencari perawat profesional untuk bergabung dengan tim medis di Yogyakarta. Dalam posisi penuh waktu ini, Anda akan memberikan perawatan berkualitas dan dukungan medis menyeluruh kepada pasien, serta membantu dokter dalam tindakan medis dan estetika. Kandidat diharapkan memiliki pengalaman keperawatan minimal satu tahun, memahami persiapan pasien, sterilisasi, pencegahan infeksi, perawatan luka, dan pencatatan rekam medis.",
+   "query": "Admin Klinik",
+   "firstSeen": "2026-12-15T04:59:52.823Z",
+   "id": "https://www.jobleads.com/id/job/perawat-estetika-klinik-dengan-teknologi-treatment-modern--kota-yogyakarta--e59ed66dc3ba107f51b020a0659c0bf11",
    "score": 41
   },
   {
