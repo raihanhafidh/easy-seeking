@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-19T05:01:00.057Z",
+ "generatedAt": "2026-12-19T14:05:10.480Z",
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
   "Asisten Apoteker"
  ],
  "status": {
-  "jsearch": "ok: Admin Klinik",
+  "jsearch": "ok: Asisten Apoteker",
   "jooble": "no-key"
  },
- "added": 2,
+ "added": 8,
  "jobs": [
   {
    "title": "Administrator Klinik Hewan (Full Time) - Sleman, DI Yogyakarta",
@@ -137,6 +137,22 @@
    "query": "Asisten Apoteker",
    "firstSeen": "2026-12-03T14:02:59.826Z",
    "id": "https://glints.com/id/opportunities/jobs/asisten-apoteker/001ee351-34b9-40d4-919f-f6ef2b23d55a",
+   "score": 63
+  },
+  {
+   "title": "Asisten Apoteker Yogyakarta",
+   "company": "Klinik Estetika dr. Affandi",
+   "location": "Yogyakarta City, Special Region of Yogyakarta",
+   "url": "https://pintarnya.com/lowongan/asisten-apoteker-1186984",
+   "source": "JSearch",
+   "via": "Pintarnya",
+   "postedAt": "2026-12-02T00:00:00.000Z",
+   "type": "Full-time",
+   "remote": false,
+   "description": "- Memberikan pelayanan resep obat yang sesuai dengan standar profesinya - Memberikan informasi terkait dengan penggunaan dan pemakaian obat kepada pasien - Memberikan informasi tentang cara penggunaan obat yang tepat, aman kepada pasien - Membuat, mengelola, meracik, mengubah bentuk, mencampur, menyimpan dan menyerahkan bahan obat - Melakukan pengadaan, penyimpanan, penyaluran dan penyerahan ketersediaan farmasi",
+   "query": "Asisten Apoteker",
+   "firstSeen": "2026-12-19T14:05:10.480Z",
+   "id": "https://pintarnya.com/lowongan/asisten-apoteker-1186984",
    "score": 63
   },
   {
@@ -354,7 +370,7 @@
    "url": "https://glints.com/id/opportunities/jobs/asisten-dokter/0c0e3560-9e26-4db7-a3b1-883a024c3c05?utm_referrer=similar&traceInfo=72290209-bbc1-4064-b77c-6903850e6f09",
    "source": "JSearch",
    "via": "Glints",
-   "postedAt": "2026-11-24T00:00:00.000Z",
+   "postedAt": "2026-11-25T00:00:00.000Z",
    "type": "Full-time",
    "remote": false,
    "description": "Apotek Sehatmu merupakan perusahaan ritel produk farmasi dan jasa layanan kesehatan yang telah beroperasi sejak tahun 2017 dengan jaringan yang mencakup sebelas outlet di Daerah Istimewa Yogyakarta dan Jawa Tengah. Kami terus berupaya untuk berkembang dan memperluas jangkauan layanan kesehatan kami demi memenuhi kebutuhan masyarakat akan akses medis yang berkualitas dan terpercaya. Dengan semangat inovasi dan komitmen terhadap pelayanan prima, kami membuka peluang bagi profesional muda yang berdedikasi untuk bergabung dalam tim kami dan berkontribusi langsung dalam peningkatan standar layanan kesehatan di wilayah Kasihan, Bantul, Indonesia. Deskripsi Pekerjaan Asisten Dokter: • Lulusan SMK Keperawatan • Berpengalaman bekerja di praktik dokter/ klinik • Percaya diri untuk berkomunikasi dengan pasien • Memahami anamnesis dan administrasi pasien • Memiliki kompetensi dalam tindakan keperawa",
@@ -434,8 +450,8 @@
    "url": "https://infolokerjogja.com/lowongan/apoteker-pendamping-pengelola-apotek-k-24-besi-sleman-161/",
    "source": "JSearch",
    "via": "Info Loker Jogja",
-   "postedAt": "2026-11-30T00:00:00.000Z",
-   "type": "",
+   "postedAt": "2026-11-29T00:00:00.000Z",
+   "type": "Full-time",
    "remote": false,
    "description": "Apoteker Pendamping Pengelola di APOTEK K-24 BESI. Kualifikasi • Profesi Apoteker • Memiliki Surat Sumpah, SerKom, dan STRA Aktif • Siap berpraktik dalam sistem shift • Memiliki kemampuan leadership dan komunikatif Benefit • Insentif menarik • Pelatihan berkelanjutan dan ber-SKP • Jenjang karir nyata • Bergabung dengan jaringan apotek swasta terbesar di Indonesia Cara melamar • Email: yulia.r.indrasari@k24.co.id • WhatsApp: 6281367201204 • Tautan: https://recruitment.apotek-k24.com/",
    "query": "Asisten Apoteker",
