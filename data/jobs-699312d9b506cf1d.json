@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-22T15:50:33.485Z",
+ "generatedAt": "2026-12-22T21:25:51.263Z",
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
   "Asisten Apoteker"
  ],
  "status": {
-  "jsearch": "ok: Admin Klinik",
+  "jsearch": "ok: Asisten Apoteker",
   "jooble": "no-key"
  },
- "added": 0,
+ "added": 2,
  "jobs": [
   {
    "title": "Administrator Klinik Hewan (Full Time) - Sleman, DI Yogyakarta",
@@ -425,6 +425,22 @@
    "query": "Asisten Apoteker",
    "firstSeen": "2026-12-14T06:24:18.151Z",
    "id": "https://www.jobleads.com/id/job/apoteker-penanggung-jawab-kosmetik-pabrik-bpom--kota-yogyakarta--e4a5bb51e5bfbaacbfaea596ba0c0b590",
+   "score": 31
+  },
+  {
+   "title": "Apoteker Penanggung Jawab (APJ)",
+   "company": "Studio Herba Manunggal",
+   "location": "Sleman Regency, Special Region of Yogyakarta",
+   "url": "https://id.linkedin.com/jobs/view/apoteker-penanggung-jawab-apj-at-studio-herba-manunggal-4500640503",
+   "source": "JSearch",
+   "via": "LinkedIn",
+   "postedAt": "2026-12-09T00:00:00.000Z",
+   "type": "Full-time",
+   "remote": false,
+   "description": "Studio Herba Manunggal merupakan perusahaan yang bergerak di bidang pengembangan dan produksi Obat Bahan Alam (obat tradisional), dengan fokus pada inovasi produk herbal, pemastian mutu, dan kepatuhan terhadap regulasi. Kami mengedepankan pendekatan kerja yang kolaboratif, adaptif, dan berorientasi pada pengembangan bisnis berkelanjutan. Saat ini, kami mencari Apoteker yang proaktif, berpikiran terbuka, dan mampu memberikan solusi yang sejalan dengan kebutuhan bisnis tanpa mengesampingkan standar mutu, regulasi, dan etika profesi. Tanggung Jawab • Bertindak sebagai Apoteker Penanggung Jawab perusahaan. • Mengelola registrasi, perubahan, dan perpanjangan izin edar produk BPOM. • Mengurus administrasi perizinan perusahaan dan produk, termasuk sertifikasi Halal, HKI/HAKI, serta perizinan lainnya. • Menyiapkan, mengevaluasi, dan mengelola dokumen teknis serta legalitas produk. • Memastikan k",
+   "query": "Asisten Apoteker",
+   "firstSeen": "2026-12-22T21:25:51.263Z",
+   "id": "https://id.linkedin.com/jobs/view/apoteker-penanggung-jawab-apj-at-studio-herba-manunggal-4500640503",
    "score": 31
   },
   {
