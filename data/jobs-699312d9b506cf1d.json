@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-25T05:52:04.567Z",
+ "generatedAt": "2026-12-25T15:40:36.766Z",
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
   "Asisten Apoteker"
  ],
  "status": {
-  "jsearch": "ok: Admin Klinik",
+  "jsearch": "ok: Asisten Apoteker",
   "jooble": "no-key"
  },
- "added": 0,
+ "added": 7,
  "jobs": [
   {
    "title": "Administrator Klinik Hewan (Full Time) - Sleman, DI Yogyakarta",
@@ -202,6 +202,22 @@
    "firstSeen": "2026-12-03T14:02:59.826Z",
    "id": "https://glints.com/id/opportunities/jobs/asisten-apoteker/fd20ed8e-8276-48ec-a23d-5fe47f27dfa4",
    "score": 63
+  },
+  {
+   "title": "Asisten Apoteker",
+   "company": "CV. Buana Varian Group",
+   "location": "Sleman Regency, Special Region of Yogyakarta",
+   "url": "https://www.lokerjogja.id/lowongan/asisten-apoteker-di-cv-buana-varian-group-6/",
+   "source": "JSearch",
+   "via": "Loker Jogja",
+   "postedAt": "2026-12-23T00:00:00.000Z",
+   "type": "Full-time",
+   "remote": false,
+   "description": "CV. Buana Varian Group saat ini membuka lowongan kerja untuk posisi sebagai Asisten Apoteker. Deskripsi Pekerjaan: • Lokasi: Apotek Sayidan Syarat Pekerjaan : • Laki-laki/perempuan • Lulusan SMA/SMK/SMF • Mampu berkomunikasi dengan baik dan aktif • Jujur dan bertanggung jawab • Dapat bekerja secara individu dan tim • Mau bekerja sistem shift • Target oriented • Menguasai promo digital diutamakan Kirimkan : • Surat lamaran • Riwayat hidup (CV) • Scan KTP, scan ijazah, dan scan transkrip nilai terakhir",
+   "query": "Asisten Apoteker",
+   "firstSeen": "2026-12-25T15:40:36.766Z",
+   "id": "https://www.lokerjogja.id/lowongan/asisten-apoteker-di-cv-buana-varian-group-6/",
+   "score": 53
   },
   {
    "title": "perawat klinik kecantikan",
