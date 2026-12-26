@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-26T14:52:30.154Z",
+ "generatedAt": "2026-12-26T20:06:11.820Z",
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
   "Asisten Apoteker"
  ],
  "status": {
-  "jsearch": "ok: Admin Klinik",
+  "jsearch": "ok: Asisten Apoteker",
   "jooble": "no-key"
  },
- "added": 0,
+ "added": 6,
  "jobs": [
   {
    "title": "Administrator Klinik Hewan (Full Time) - Sleman, DI Yogyakarta",
@@ -108,22 +108,6 @@
    "score": 63
   },
   {
-   "title": "Tenaga Teknis Kefarmasian / Asisten Apoteker",
-   "company": "Apotek Adameva Baturetno",
-   "location": "Yogyakarta City, Special Region of Yogyakarta",
-   "url": "https://cdc.stekom.ac.id/job/tenaga-teknis-kefarmasian-asisten-apoteker-1859519",
-   "source": "JSearch",
-   "via": "CDC Universitas Stekom",
-   "postedAt": "2026-12-07T00:00:00.000Z",
-   "type": "Full-time",
-   "remote": false,
-   "description": "Apotek Adameva Baturetno membuka kesempatan bagi kandidat yang tertarik untuk bergabung sebagai Tenaga Teknis Kefarmasian / Asisten Apoteker di area Bantul. Posisi ini merupakan pekerjaan Full-time pada bidang Layanan Kesehatan dengan kompensasi Rp1.400.000. Kandidat ideal memiliki kemampuan jujur, bertanggung jawab, dan komunikatif serta didukung dengan keahlian kefarmasian. Jika Anda memiliki kualifikasi yang sesuai dan siap berkembang bersama Apotek Adameva Baturetno, segera kirimkan lamaran Anda.",
-   "query": "Asisten Apoteker",
-   "firstSeen": "2026-12-24T21:15:57.932Z",
-   "id": "https://cdc.stekom.ac.id/job/tenaga-teknis-kefarmasian-asisten-apoteker-1859519",
-   "score": 63
-  },
-  {
    "title": "Asisten Apoteker - Radiografer - Analis Laboratorium - Staf Keuangan",
    "company": "RSU Griya Mahardhika Yogyakarta",
    "location": "Yogyakarta City, Special Region of Yogyakarta",
@@ -137,6 +121,22 @@
    "query": "Asisten Apoteker",
    "firstSeen": "2026-12-06T07:24:07.701Z",
    "id": "https://bebee.com/id/jobs/asisten-apoteker-radiografer-analis-laboratorium-staf-keuangan-rsu-griya-mahardhika-yogyakarta-yogya--t7xk-947423209",
+   "score": 63
+  },
+  {
+   "title": "Tenaga Teknis Kefarmasian / Asisten Apoteker",
+   "company": "Apotek Adameva Baturetno",
+   "location": "Yogyakarta City, Special Region of Yogyakarta",
+   "url": "https://cdc.stekom.ac.id/job/tenaga-teknis-kefarmasian-asisten-apoteker-1859519",
+   "source": "JSearch",
+   "via": "CDC Universitas Stekom",
+   "postedAt": "2026-12-06T00:00:00.000Z",
+   "type": "Full-time",
+   "remote": false,
+   "description": "Apotek Adameva Baturetno membuka kesempatan bagi kandidat yang tertarik untuk bergabung sebagai Tenaga Teknis Kefarmasian / Asisten Apoteker di area Bantul. Posisi ini merupakan pekerjaan Full-time pada bidang Layanan Kesehatan dengan kompensasi Rp1.400.000. Kandidat ideal memiliki kemampuan jujur, bertanggung jawab, dan komunikatif serta didukung dengan keahlian kefarmasian. Jika Anda memiliki kualifikasi yang sesuai dan siap berkembang bersama Apotek Adameva Baturetno, segera kirimkan lamaran Anda.",
+   "query": "Asisten Apoteker",
+   "firstSeen": "2026-12-24T21:15:57.932Z",
+   "id": "https://cdc.stekom.ac.id/job/tenaga-teknis-kefarmasian-asisten-apoteker-1859519",
    "score": 63
   },
   {
@@ -194,7 +194,7 @@
    "url": "https://www.lokerjogja.id/lowongan/asisten-apoteker-di-cv-buana-varian-group-6/",
    "source": "JSearch",
    "via": "Loker Jogja",
-   "postedAt": "2026-12-24T00:00:00.000Z",
+   "postedAt": "2026-12-23T00:00:00.000Z",
    "type": "Full-time",
    "remote": false,
    "description": "CV. Buana Varian Group saat ini membuka lowongan kerja untuk posisi sebagai Asisten Apoteker. Deskripsi Pekerjaan: • Lokasi: Apotek Sayidan Syarat Pekerjaan : • Laki-laki/perempuan • Lulusan SMA/SMK/SMF • Mampu berkomunikasi dengan baik dan aktif • Jujur dan bertanggung jawab • Dapat bekerja secara individu dan tim • Mau bekerja sistem shift • Target oriented • Menguasai promo digital diutamakan Kirimkan : • Surat lamaran • Riwayat hidup (CV) • Scan KTP, scan ijazah, dan scan transkrip nilai terakhir",
@@ -509,22 +509,6 @@
   },
   {
    "title": "Tenaga Teknis Kefarmasian",
-   "company": "Apotek Sehatmu",
-   "location": "Bantul Regency, Special Region of Yogyakarta",
-   "url": "https://glints.com/id/opportunities/jobs/tenaga-teknis-kefarmasian/8ea41ca4-e28e-4126-880b-aa967cdfbdf2?utm_referrer=explore&traceInfo=2f50a3cde4074a27f6c32bfb270da6a4",
-   "source": "JSearch",
-   "via": "Glints",
-   "postedAt": "2026-12-08T00:00:00.000Z",
-   "type": "",
-   "remote": false,
-   "description": "LOWONGAN KERJA – TENAGA TEKNIS KEFARMASIAN (TTK) Deskripsi Pekerjaan: • Membantu pelayanan pelanggan di apotek. • Membantu pengelolaan stok obat dan administrasi. • Melakukan pencatatan data dan penyusunan laporan. • Mendukung operasional harian apotek. • Membantu pelaksanaan promosi kesehatan. Kualifikasi: • Pendidikan minimal SMK. • Mampu mengoperasikan Microsoft Office (Word, Excel, PowerPoint). • Memiliki kemampuan komunikasi dan pelayanan pelanggan yang baik. • Mampu bekerja sama dalam tim. • Teliti, bertanggung jawab, dan memiliki semangat belajar. • Bersedia bekerja dengan sistem shift • Bersedia melakukan training selama 3 bulan • Bersedia bekerja dengan perjanjian kontrak minimal 2 tahun",
-   "query": "Asisten Apoteker",
-   "firstSeen": "2026-12-11T08:03:10.933Z",
-   "id": "https://glints.com/id/opportunities/jobs/tenaga-teknis-kefarmasian/8ea41ca4-e28e-4126-880b-aa967cdfbdf2",
-   "score": 18
-  },
-  {
-   "title": "Tenaga Teknis Kefarmasian",
    "company": "Rs Sedayu General Hospital",
    "location": "Yogyakarta City, Special Region of Yogyakarta",
    "url": "https://www.jobleads.com/id/job/tenaga-teknis-kefarmasian--kota-yogyakarta--e2507416784c74b03491a7eaebc09b71d",
@@ -540,13 +524,29 @@
    "score": 18
   },
   {
+   "title": "Tenaga Teknis Kefarmasian",
+   "company": "Apotek Sehatmu",
+   "location": "Bantul Regency, Special Region of Yogyakarta",
+   "url": "https://glints.com/id/opportunities/jobs/tenaga-teknis-kefarmasian/8ea41ca4-e28e-4126-880b-aa967cdfbdf2",
+   "source": "JSearch",
+   "via": "Glints",
+   "postedAt": "2026-12-07T00:00:00.000Z",
+   "type": "Full-time",
+   "remote": false,
+   "description": "LOWONGAN KERJA – TENAGA TEKNIS KEFARMASIAN (TTK) Deskripsi Pekerjaan: • Membantu pelayanan pelanggan di apotek. • Membantu pengelolaan stok obat dan administrasi. • Melakukan pencatatan data dan penyusunan laporan. • Mendukung operasional harian apotek. • Membantu pelaksanaan promosi kesehatan. Kualifikasi: • Pendidikan minimal SMK. • Mampu mengoperasikan Microsoft Office (Word, Excel, PowerPoint). • Memiliki kemampuan komunikasi dan pelayanan pelanggan yang baik. • Mampu bekerja sama dalam tim. • Teliti, bertanggung jawab, dan memiliki semangat belajar. • Bersedia bekerja dengan sistem shift • Bersedia melakukan training selama 3 bulan • Bersedia bekerja dengan perjanjian kontrak minimal 2 tahun",
+   "query": "Asisten Apoteker",
+   "firstSeen": "2026-12-11T08:03:10.933Z",
+   "id": "https://glints.com/id/opportunities/jobs/tenaga-teknis-kefarmasian/8ea41ca4-e28e-4126-880b-aa967cdfbdf2",
+   "score": 18
+  },
+  {
    "title": "Spesialis Teknis Farmasi & Keselamatan Pasien",
    "company": "Rs Sedayu General Hospital",
    "location": "Yogyakarta City, Special Region of Yogyakarta",
    "url": "https://www.jobleads.com/id/job/spesialis-teknis-farmasi-keselamatan-pasien--kota-yogyakarta--ea7b1eb1e63ab643213595745324ed8bb",
    "source": "JSearch",
    "via": "JobLeads",
-   "postedAt": "2026-12-08T00:00:00.000Z",
+   "postedAt": "2026-12-07T00:00:00.000Z",
    "type": "Full-time",
    "remote": false,
    "description": "RS Sedayu General Hospital mencari Tenaga Teknis Kefarmasian (TTK) untuk membantu Apoteker dalam pengelolaan sediaan farmasi, alat kesehatan, dan bahan medis habis pakai (BMHP). Peran ini juga mendukung pelayanan kefarmasian sesuai kompetensi dan kewenangan, dengan mengutamakan prosedur, mutu layanan, serta keselamatan pasien. Tugas mencakup penyerahan obat kepada pasien di bawah pengawasan Apoteker, penerimaan dan penataan obat, pemeriksaan penyimpanan, serta dukungan stok opname.",
