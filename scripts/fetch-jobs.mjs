@@ -7,12 +7,16 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
+import { pathToFileURL } from "node:url";
 const require = createRequire(import.meta.url);
 const { ESMatch: M } = require("../match.js");
 
-// Kuota gratis JSearch ~200 request/bulan = ±2 per run (3 run/hari). Dibagi rata ke semua orang.
-const JSEARCH_BUDGET = +(process.env.JSEARCH_QUERIES_PER_RUN || 2);
-const KEEP_DAYS = 30, MAX_JOBS = 250;
+// Robot mengecek profil tiap 2 jam, tapi kuota gratis JSearch ~200 request/bulan. Jadi:
+// - pencarian rutin dijatah DAILY per hari, dibagi rata ke semua orang (yang paling lama tidak diperbarui didahulukan)
+// - profil yang baru berubah langsung dicarikan, boleh memakai EXTRA per hari
+// - total sebulan tidak melewati MONTHLY
+const DAILY = +(process.env.JSEARCH_DAILY || 5), EXTRA = 3, MONTHLY = +(process.env.JSEARCH_MONTHLY || 190);
+const KEEP_DAYS = 21, MAX_JOBS = 250, HOUR = 3600e3;
 
 function parseCSV(t) {
   const rows = []; let row = [], cell = "", q = false;
@@ -44,13 +48,15 @@ async function readProfile(api) {
   const get = re => (rows.find(row => re.test(row[0] || "")) || [])[1]?.trim() || "";
   return {
     location: get(/lokasi/i), roles: get(/target posisi/i), major: get(/jurusan/i), eduLevel: get(/pendidikan terakhir/i),
-    level: get(/level pengalaman/i), workMode: get(/sistem kerja/i), skills: get(/skill/i), about: get(/deskripsi diri/i)
+    level: get(/level pengalaman/i), workMode: get(/sistem kerja/i), skills: get(/skill/i), interests: get(/bidang yang diminati/i), about: ""
   };
 }
 
 function queries(p) {
-  const roles = [...new Set([...M.list(p.roles).slice(0, 4), ...M.eduInfo(p.major, p.eduLevel).roles.slice(0, 2)])];
-  return roles.length ? roles : ["Admin", "Customer Service"];
+  const roles = M.list(p.roles).slice(0, 5), edu = M.eduInfo(p.major, p.eduLevel).roles;
+  // target posisi didahulukan; posisi dari jurusan melengkapi sampai 6 kata kunci supaya hasilnya bervariasi
+  const all = [...roles, ...(roles.length ? [] : M.list(p.interests).slice(0, 2)), ...edu], seen = new Set();
+  return all.filter(r => { const k = r.toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, 6);
 }
 const clean = s => String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const idOf = j => (j.url || `${j.company}|${j.title}`).toLowerCase().replace(/[?#].*$/, "");
@@ -87,50 +93,83 @@ async function jooble(role, loc) {
   }));
 }
 
-async function runFeed(api, perRun) {
-  const OUT = new URL(`../data/jobs-${feedId(api)}.json`, import.meta.url);
-  let prev = { jobs: [] };
-  try { prev = JSON.parse(await readFile(OUT, "utf8")); } catch {}
-  const p = await readProfile(api);
-  const loc = M.list(p.location)[0] || "Indonesia";
-  const qs = queries(p), fresh = /fresh|kurang/i.test(p.level) || !p.level;
-  const status = {}, found = [];
+const readJson = async (url, dflt) => { try { return JSON.parse(await readFile(url, "utf8")); } catch { return dflt; } };
+const DATA = new URL("../data/", import.meta.url);
+const feedFile = id => new URL(`jobs-${id}.json`, DATA);
 
-  if (process.env.RAPIDAPI_KEY) {
-    // rotasi query antar-run supaya semua posisi kebagian tanpa menghabiskan kuota
-    const slot = Math.floor(Date.now() / (8 * 3600e3));
-    const pick = Array.from({ length: Math.min(perRun, qs.length) }, (_, i) => qs[(slot * perRun + i) % qs.length]);
-    try { for (const q of pick) found.push(...await jsearch(q, loc, fresh)); status.jsearch = `ok: ${pick.join(", ")}`; }
+/** Siapa yang dicarikan pada run ini, dan berapa kata kunci. Dipisah supaya mudah diuji. */
+export function plan(feeds, usage, now) {
+  const active = feeds.filter(f => f.qs.length), out = [];
+  let used = usage.used, month = usage.monthUsed;
+  const take = (f, n, cap) => {
+    n = Math.max(0, Math.min(n, f.qs.length, cap - used, MONTHLY - month));
+    used += n; month += n; out.push({ ...f, take: n });
+  };
+  const last = f => f.prev.searchedAt ? new Date(f.prev.searchedAt).getTime() : 0;
+  const changed = active.filter(f => f.prev.profileKey !== f.key).sort((a, b) => last(a) - last(b));
+  changed.forEach(f => take(f, 2, DAILY + EXTRA));
+  const gap = 24 * HOUR / DAILY * active.length - HOUR; // jarak antarpencarian per orang
+  active.filter(f => !changed.includes(f) && now - last(f) >= gap).sort((a, b) => last(a) - last(b)).slice(0, 1).forEach(f => take(f, 1, DAILY));
+  return out;
+}
+
+async function runFeed(f, usage) {
+  const { id, p, qs, prev, key } = f, changed = prev.profileKey !== key;
+  const loc = M.list(p.location)[0] || "Indonesia", fresh = /fresh|kurang/i.test(p.level) || !p.level;
+  const start = changed ? 0 : (prev.cursor || 0), pick = Array.from({ length: f.take }, (_, i) => qs[(start + i) % qs.length]);
+  const status = {}, found = [];
+  let done = 0;
+  if (!process.env.RAPIDAPI_KEY) status.jsearch = "no-key";
+  else if (!pick.length) status.jsearch = "menunggu jatah kuota";
+  else {
+    try { for (const q of pick) { usage.used++; usage.monthUsed++; found.push(...await jsearch(q, loc, fresh)); done++; } status.jsearch = `ok: ${pick.join(", ")}`; }
     catch (e) { status.jsearch = `error: ${e.message}`; }
-  } else status.jsearch = "no-key";
+  }
   if (process.env.JOOBLE_KEY) {
-    try { for (const q of qs) found.push(...await jooble(q, loc)); status.jooble = "ok"; }
+    try { for (const q of qs) found.push(...await jooble(q, loc)); status.jooble = "ok"; done++; }
     catch (e) { status.jooble = `error: ${e.message}`; }
   } else status.jooble = "no-key";
+  if (!done) { console.log(`[${id}] tidak diperbarui`, status); return; } // coba lagi di run berikutnya
 
-  const now = new Date().toISOString(), cutoff = Date.now() - KEEP_DAYS * 864e5, map = new Map();
-  for (const j of [...prev.jobs, ...found.map(j => ({ ...j, firstSeen: now }))]) {
+  const now = new Date().toISOString(), cutoff = Date.now() - KEEP_DAYS * 864e5, map = new Map(), T = M.profileTerms(p);
+  // profil berubah: lowongan lama yang tidak cocok lagi dibuang
+  const old = (prev.jobs || []).filter(j => !changed || !prev.profileKey || M.scoreJob(j, T).score >= 30);
+  const had = new Set(old.map(j => j.id || idOf(j)));
+  for (const j of [...old, ...found.map(j => ({ ...j, firstSeen: now }))]) {
     if (!j.title || !j.url) continue;
-    const id = idOf(j), seen = new Date(j.postedAt || j.firstSeen || now).getTime();
+    const jid = idOf(j), seen = new Date(j.postedAt || j.firstSeen || now).getTime();
     if (seen < cutoff) continue;
-    map.set(id, { ...map.get(id), ...j, id, firstSeen: map.get(id)?.firstSeen || j.firstSeen || now });
+    map.set(jid, { ...map.get(jid), ...j, id: jid, firstSeen: map.get(jid)?.firstSeen || j.firstSeen || now });
   }
-  const T = M.profileTerms(p);
   const jobs = [...map.values()].map(j => ({ ...j, score: M.scoreJob(j, T).score }))
     .sort((a, b) => b.score - a.score || new Date(b.postedAt || b.firstSeen) - new Date(a.postedAt || a.firstSeen)).slice(0, MAX_JOBS);
-  await writeFile(OUT, JSON.stringify({ generatedAt: now, location: loc, queries: qs, status, added: found.length, jobs }, null, 1));
-  console.log(`[${feedId(api)}] queries=${qs.join(" | ")} loc=${loc} found=${found.length} total=${jobs.length}`, status);
+  const added = jobs.filter(j => !had.has(j.id)).length;
+  await writeFile(feedFile(id), JSON.stringify({ generatedAt: now, searchedAt: now, profileKey: key, cursor: (start + pick.length) % qs.length, location: loc, queries: qs, status, added, jobs }, null, 1));
+  console.log(`[${id}] queries=${qs.join(" | ")} loc=${loc} found=${found.length} baru=${added} total=${jobs.length}`, status);
 }
 
 async function main() {
   if (!FEEDS.length) { console.log("FEEDS kosong: isi repository secret FEEDS dengan URL Apps Script (satu per baris)."); return; }
-  await mkdir(new URL("../data/", import.meta.url), { recursive: true });
-  const perRun = Math.max(1, Math.floor(JSEARCH_BUDGET / FEEDS.length));
+  await mkdir(DATA, { recursive: true });
+  const feeds = [];
   let failed = 0;
-  for (const api of FEEDS) {
-    try { await runFeed(api, perRun); }
-    catch (e) { failed++; console.error(`[${feedId(api)}] gagal: ${e.message}`); }
+  for (const api of [...new Set(FEEDS)]) {
+    const id = feedId(api);
+    try {
+      const p = await readProfile(api), qs = queries(p);
+      if (!qs.length) { console.log(`[${id}] profil belum diisi, dilewati`); continue; }
+      const key = createHash("sha256").update(JSON.stringify([p.location, p.level, qs])).digest("hex").slice(0, 12);
+      feeds.push({ id, p, qs, key, prev: await readJson(feedFile(id), { jobs: [] }) });
+    } catch (e) { failed++; console.error(`::warning::[${id}] gagal: ${e.message}`); }
   }
-  if (failed === FEEDS.length) process.exit(1);
+  const usageFile = new URL("usage.json", DATA), day = new Date().toISOString().slice(0, 10), u = await readJson(usageFile, {});
+  const usage = { day, used: u.day === day ? u.used : 0, monthUsed: (u.day || "").slice(0, 7) === day.slice(0, 7) ? u.monthUsed : 0 };
+  const before = usage.used, todo = plan(feeds, usage, Date.now());
+  if (!todo.length) console.log("Semua feed masih segar.");
+  for (const f of todo) {
+    try { await runFeed(f, usage); } catch (e) { failed++; console.error(`::warning::[${f.id}] gagal: ${e.message}`); }
+  }
+  if (usage.used !== before) await writeFile(usageFile, JSON.stringify(usage));
+  if (failed && failed >= FEEDS.length) process.exit(1);
 }
-main().catch(e => { console.error(e); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(e => { console.error(e); process.exit(1); });

@@ -360,11 +360,16 @@ function portals(role, loc, level) {
     { name: "Karirhub Kemnaker", sub: "Lowongan resmi pemerintah", url: `https://karirhub.kemnaker.go.id/lowongan-dalam-negeri/lowongan?keyword=${k}` }
   ];
 }
+// urutan tampil: kecocokan, ditambah dorongan untuk lowongan segar; yang sudah dilamar turun ke bawah
+function rankJob(j) {
+  const age = (Date.now() - new Date(j.postedAt || j.firstSeen || 0)) / DAY;
+  return j.match + (j.isNew ? 12 : 0) + (age <= 3 ? 8 : age <= 7 ? 4 : 0) - (j.applied ? 100 : 0);
+}
 function scoredJobs() {
   const T = M.profileTerms(state.profile);
   const applied = new Set(state.apps.map(a => (a.company + "|" + a.role).toLowerCase()));
-  return (state.feed?.jobs || []).map(j => { const r = M.scoreJob(j, T); return { ...j, match: r.score, reasons: r.reasons, applied: applied.has((j.company + "|" + j.title).toLowerCase()) }; })
-    .sort((a, b) => b.match - a.match || new Date(b.postedAt || 0) - new Date(a.postedAt || 0));
+  return (state.feed?.jobs || []).map(j => { const r = M.scoreJob(j, T); return { ...j, match: r.score, reasons: r.reasons, isNew: Date.now() - new Date(j.firstSeen || 0) < 2 * DAY, applied: applied.has((j.company + "|" + j.title).toLowerCase()) }; })
+    .sort((a, b) => rankJob(b) - rankJob(a) || new Date(b.postedAt || b.firstSeen || 0) - new Date(a.postedAt || a.firstSeen || 0));
 }
 
 /* ---------- Render ---------- */
@@ -513,16 +518,19 @@ function renderFeed() {
   const list = all.filter(j => (!src || (j.via || j.source) === src) && j.match >= min);
   if (!f || !f.jobs?.length) {
     $("#feedMeta").textContent = f?.generatedAt ? `Terakhir diperbarui ${new Date(f.generatedAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}` : "";
-    $("#feed").innerHTML = `<div class="feed-empty"><h4>Feed lowongan otomatis belum aktif.</h4><p class="muted">Lowongan dari LinkedIn, Glints, Indeed, dan portal lain akan muncul di sini dan diperbarui otomatis setiap 8 jam setelah kunci API job search dipasang di repo. Sementara itu, pakai pencarian langsung di bawah.</p></div>`;
+    const pf = state.profile, ready = pf.roles || pf.major || pf.eduLevel || pf.interests;
+    $("#feed").innerHTML = !ready
+      ? `<div class="feed-empty"><h4>Isi profilmu dulu, lowongannya menyusul.</h4><p class="muted">Isi minimal target posisi, jurusan, dan lokasi. Robot mengecek profil tiap beberapa jam, lalu mencarikan lowongan yang sesuai.</p><p><a class="btn-pill dark" href="#profil">Isi profil →</a></p></div>`
+      : `<div class="feed-empty"><h4>Lowonganmu belum terkumpul.</h4><p class="muted">Robot mencari lowongan otomatis sesuai profilmu, biasanya dalam beberapa jam setelah dashboard didaftarkan. Sementara itu, pakai pencarian langsung di bawah.</p></div>`;
     $("#moreJobs").hidden = true; return;
   }
-  $("#feedMeta").textContent = `${f.jobs.length} lowongan terkumpul · diperbarui otomatis ${new Date(f.generatedAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })} · skor dihitung dari target posisi, jurusan, skill, deskripsi diri, dan lokasi di Profil`;
+  $("#feedMeta").textContent = `${f.jobs.length} lowongan terkumpul${all.some(j => j.isNew) ? ` (${all.filter(j => j.isNew).length} baru)` : ""} · diperbarui otomatis ${new Date(f.generatedAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })} · skor dihitung dari target posisi, jurusan, skill, deskripsi diri, dan lokasi di Profil`;
   const shown = list.slice(0, state.feedShown);
   $("#feed").innerHTML = shown.length ? shown.map(j => `<a class="jc" href="${esc(j.url)}" target="_blank" rel="noopener">
       <div class="m" style="--p:${j.match}"><span>${j.match}%</span></div>
       <div><h4>${esc(j.title)}</h4><p class="co">${esc(j.company || "—")} · ${esc(j.location || "Indonesia")}</p>
       <p class="why">${j.reasons.length ? "Cocok karena " + esc(j.reasons.join(", ")) : "Kecocokan rendah dengan profilmu."}</p>
-      <div class="tags"><span class="src">${esc(j.via || j.source)}</span>${j.postedAt ? `<span>${ago(j.postedAt)}</span>` : ""}${j.type ? `<span>${esc(j.type)}</span>` : ""}${j.remote ? "<span>Remote</span>" : ""}${j.applied ? "<span>Sudah dilamar</span>" : ""}</div></div></a>`).join("")
+      <div class="tags">${j.isNew ? `<span class="new">Baru</span>` : ""}<span class="src">${esc(j.via || j.source)}</span>${j.postedAt ? `<span>${ago(j.postedAt)}</span>` : ""}${j.type ? `<span>${esc(j.type)}</span>` : ""}${j.remote ? "<span>Remote</span>" : ""}${j.applied ? "<span>Sudah dilamar</span>" : ""}</div></div></a>`).join("")
     : `<div class="feed-empty"><h4>Belum ada yang cocok dengan filter ini.</h4><p class="muted">Turunkan batas kecocokan atau tambah target posisi di Profil.</p></div>`;
   $("#moreJobs").hidden = list.length <= state.feedShown;
 }
@@ -790,14 +798,29 @@ async function feedId(api) {
 }
 async function loadFeed() {
   // tiap orang punya file lowongan sendiri, dinamai dari sidik URL Apps Script-nya (URL-nya sendiri tidak dipublikasikan)
-  state.feed = null;
-  if (!state.api) return;
+  if (!state.api) { state.feed = null; return; }
   const name = `jobs-${await feedId(state.api)}.json`;
   for (const u of [FEED_BASE + name, `data/${name}?_=${Date.now()}`]) {
     try { const r = await fetch(u, { cache: "no-store" }); if (r.ok) { state.feed = await r.json(); return; } } catch (e) {}
   }
+  state.feed = null;
+}
+// selama dashboard terbuka, ambil lowongan terbaru berkala tanpa memuat ulang halaman
+let feedAt = 0;
+async function refreshFeed() {
+  if (document.hidden || !state.schema.live || Date.now() - feedAt < 5 * 60e3) return;
+  feedAt = Date.now();
+  const old = state.feed, api = state.api, seen = new Set((old?.jobs || []).map(j => j.id));
+  await loadFeed();
+  if (state.api !== api) return;
+  if (!state.feed) { state.feed = old; return; }
+  if (state.feed.generatedAt === old?.generatedAt) return;
+  renderFeed();
+  const n = state.feed.jobs.filter(j => !seen.has(j.id)).length;
+  if (n) toast(`${n} lowongan baru`, "ok", "Sudah dicocokkan dengan profilmu");
 }
 async function sync(showToast) {
+  feedAt = Date.now();
   $("#refreshBtn").textContent = "↻ Memuat…";
   try {
     if (!state.api && !state.sheet) throw Object.assign(new Error(NOT_CONNECTED), { welcome: true });
@@ -908,6 +931,7 @@ window.ES = { get state() { return state; }, $, $$, esc, toast, apiPost, submitW
 function init() {
   const d = new Date(); $("#edition").textContent = `Edisi ${d.toLocaleDateString("id-ID", { month: "long" })} ’${String(d.getFullYear()).slice(2)}`;
   if (CONN.fromLink) { saveConn(); history.replaceState(null, "", location.pathname + location.hash); }
+  setInterval(refreshFeed, 10 * 60e3); document.addEventListener("visibilitychange", refreshFeed);
   tear(); stars(); smoothScroll(); headerHover(); introScroll(); bind(); observeReveals();
   $$(".chap-head h2, .serif-xl").forEach(h => h.classList.add("reveal"));
   sync(false);

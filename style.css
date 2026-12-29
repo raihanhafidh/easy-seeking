@@ -268,6 +268,7 @@ button,input,select{font:inherit}
 .jc .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .jc .tags span{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--paper-2)}
 .jc .tags span.src{background:var(--ink);color:var(--bone)}
+.jc .tags span.new{background:var(--violet);color:#fff}
 .feed-empty{grid-column:1/-1;padding:28px;border:1px dashed var(--ink);border-radius:4px}
 .feed-empty h4{font-family:var(--serif);font-weight:400;font-size:28px;margin:0 0 8px}
 .more{margin:18px auto 0;display:block}

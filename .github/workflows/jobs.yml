@@ -2,7 +2,7 @@ name: Update lowongan
 
 on:
   schedule:
-    - cron: "15 */8 * * *"   # setiap 8 jam
+    - cron: "15 */2 * * *"   # cek tiap 2 jam; pencarian dijatah di scripts/fetch-jobs.mjs
   workflow_dispatch: {}
 
 permissions:
@@ -31,4 +31,4 @@ jobs:
           git config user.name "easy-seeking-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/
-          git diff --cached --quiet || (git commit -m "Update lowongan $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
+          git diff --cached --quiet || (git commit -m "Update lowongan $(date -u +%Y-%m-%dT%H:%MZ)" && git pull --rebase && git push)

@@ -35,7 +35,7 @@ Memperbarui Apps Script: tempel kode baru, isi PIN lagi, Simpan, lalu **Terapkan
 
 ## Feed lowongan otomatis
 
-`.github/workflows/jobs.yml` menjalankan `scripts/fetch-jobs.mjs` setiap 8 jam. Untuk tiap URL Apps Script di secret `FEEDS`,
+`.github/workflows/jobs.yml` menjalankan `scripts/fetch-jobs.mjs` tiap 2 jam (mengecek profil; pencarian dijatah ±5 kata kunci per hari, dibagi rata, supaya kuota gratis JSearch cukup. Profil yang baru berubah didahulukan). Untuk tiap URL Apps Script di secret `FEEDS`,
 skrip membaca kata kunci pencarian, mencari lowongan, lalu menyimpan `data/jobs-<sidik>.json`. Nama file adalah potongan hash SHA-256
 dari URL Apps Script, jadi URL-nya tidak dipublikasikan. Dashboard menghitung skor kecocokan di browser dari profil lengkap.
 
