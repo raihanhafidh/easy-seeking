@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-29T14:55:41.250Z",
- "searchedAt": "2026-12-29T14:55:41.250Z",
+ "generatedAt": "2026-12-29T22:12:01.606Z",
+ "searchedAt": "2026-12-29T22:12:01.606Z",
  "profileKey": "a3ed1c6e15db",
- "cursor": 3,
+ "cursor": 0,
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
@@ -11,7 +11,7 @@
   "Staf Kesehatan"
  ],
  "status": {
-  "jsearch": "ok: Medical Representative",
+  "jsearch": "ok: Staf Kesehatan",
   "jooble": "no-key"
  },
  "added": 0,
