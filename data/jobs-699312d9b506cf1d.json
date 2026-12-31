@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-30T11:48:14.550Z",
- "searchedAt": "2026-12-30T11:48:14.550Z",
+ "generatedAt": "2026-12-31T01:00:04.681Z",
+ "searchedAt": "2026-12-31T01:00:04.681Z",
  "profileKey": "a3ed1c6e15db",
- "cursor": 1,
+ "cursor": 2,
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
@@ -11,10 +11,10 @@
   "Staf Kesehatan"
  ],
  "status": {
-  "jsearch": "ok: Admin Klinik",
+  "jsearch": "ok: Asisten Apoteker",
   "jooble": "no-key"
  },
- "added": 0,
+ "added": 1,
  "jobs": [
   {
    "title": "Asisten Apoteker - Radiografer - Analis Laboratorium - Staf Keuangan",
@@ -81,38 +81,6 @@
    "score": 63
   },
   {
-   "title": "Admin Klinik",
-   "company": "Klinik Sehat Bersama",
-   "location": "Yogyakarta City, Special Region of Yogyakarta",
-   "url": "https://ansoxig.blogspot.com/?jobs=id-job-admin-klinik-1785488561923",
-   "source": "JSearch",
-   "via": "Ansoxig.blogspot.com",
-   "postedAt": "2026-12-10T00:00:00.000Z",
-   "type": "Full-time",
-   "remote": false,
-   "description": "Klinik Sehat Bersama, klinik terkemuka di Yogyakarta, sedang mencari Admin Klinik yang berdedikasi untuk bergabung dengan tim kami. Anda akan menjadi bagian penting dalam menjaga kelancaran operasional klinik, memberikan pelayanan terbaik kepada pasien, dan mendukung tim medis dalam tugas sehari-hari.Kami menawarkan lingkungan kerja yang profesional, peluang pengembangan karier, dan gaji kompetitif. Jika Anda memiliki semangat untuk melayani dan kemampuan administrasi yang baik, kami ingin bertemu dengan Anda!Key Responsibilities:Mengelola pendaftaran pasien, termasuk pencatatan data dan jadwal kunjungan.Menangani administrasi keuangan, seperti pembayaran dan pencatatan transaksi.Mengatur dan memelihara catatan medis pasien dengan rapi dan akurat.Menyediakan dukungan administratif kepada dokter dan staf medis lainnya.Menangani komunikasi dengan pasien, termasuk panggilan telepon dan emai",
-   "query": "Admin Klinik",
-   "firstSeen": "2026-12-13T00:00:43.858Z",
-   "id": "https://ansoxig.blogspot.com/",
-   "score": 63
-  },
-  {
-   "title": "Admin Klinik Hewan",
-   "company": "Klinik Hewan Grha Petcare",
-   "location": "Sleman Regency, Special Region of Yogyakarta",
-   "url": "https://www.lokerjogja.id/lowongan/admin-klinik-hewan-di-klinik-hewan-grha-petcare/",
-   "source": "JSearch",
-   "via": "Loker Jogja",
-   "postedAt": "2026-12-10T00:00:00.000Z",
-   "type": "Full-time",
-   "remote": false,
-   "description": "Klinik Hewan Grha Petcare saat ini membuka lowongan untuk posisi sebagai Admin Klinik Hewan. Deskripsi Pekerjaan: Keuntungan • Gaji bulanan • Bonus • Pengalaman kerja Syarat Pekerjaan : • D3/S1 semua jurusan • Mampu bekerja secara tim maupun individu • Tidak takut anjing/kucing • Memiliki minat yang tinggi dalam bidang administrasi Berkas Lamaran Berkas (CV, ijazah, dan transkrip nilai) dalam format PDF dapat dikirim melalui: • Email: career.grhapetcare@gmail.com • WhatsApp: 082243210646 (drh. Ardhi) Tahapan Seleksi Kami akan melakukan seleksi dan wawancara. Periode Pendaftaran 9 – 20 Desember 2026 Alamat Klinik Klinik Hewan Grha Petcare Jl. Kalimantan No. 24, Purwosari Kontak • WhatsApp: 082110002035 • Website: drh.co.id • Instagram/Facebook: @grhapet Bergabunglah bersama kami!",
-   "query": "Admin Klinik",
-   "firstSeen": "2026-12-13T00:00:43.858Z",
-   "id": "https://www.lokerjogja.id/lowongan/admin-klinik-hewan-di-klinik-hewan-grha-petcare/",
-   "score": 63
-  },
-  {
    "title": "Asisten Apoteker",
    "company": "CV. Buana Varian Group",
    "location": "Sleman Regency, Special Region of Yogyakarta",
@@ -127,6 +95,22 @@
    "firstSeen": "2026-12-25T15:40:36.766Z",
    "id": "https://www.lokerjogja.id/lowongan/asisten-apoteker-di-cv-buana-varian-group-6/",
    "score": 53
+  },
+  {
+   "title": "Staf Gudang PT Buana Agung Abiyaksa",
+   "company": "Buana Varian Group",
+   "location": "Special Region of Yogyakarta",
+   "url": "https://www.jobleads.com/id/job/staf-gudang-pt-buana-agung-abiyaksa--bantul--e8703119eeac183a7e94b506b29e4c357",
+   "source": "JSearch",
+   "via": "JobLeads",
+   "postedAt": "2026-12-29T00:00:00.000Z",
+   "type": "Full-time",
+   "remote": false,
+   "description": "PT Buana Agung Abiyaksa (bagian dari Buana Varian Group) membuka kesempatan bagi Staf Gudang yang teliti, disiplin, cekatan, dan memiliki integritas tinggi untuk bergabung bersama tim distribusi farmasi (PBF) kami di wilayah Sleman, Yogyakarta. Posisi full-time ini dibuka untuk penempatan di kantor pusat/gudang PT Buana Agung Abiyaksa yang berlokasi di Jl. Wates km 9, Perengdawe, Balecatur, Gamping, Sleman, Yogyakarta. Penerimaan & Pemeriksaan Barang: Menerima barang masuk dari pemasok/prinsipal, memeriksa kesesuaian fisik barang dengan Surat Jalan/Faktur (nama item, jumlah, nomor batch, dan expired date), serta memastikan kondisi kemasan dalam keadaan baik. Penyimpanan & Tata Letak (FEFO/FIFO): Menempatkan barang ke lokasi penyimpanan yang ditentukan sesuai dengan suhu dan kategori produk (termasuk obat reguler, OOT, prekursor, maupun produk rantai dingin/cold chain jika ada), serta men",
+   "query": "Asisten Apoteker",
+   "firstSeen": "2026-12-31T01:00:04.681Z",
+   "id": "https://www.jobleads.com/id/job/staf-gudang-pt-buana-agung-abiyaksa--bantul--e8703119eeac183a7e94b506b29e4c357",
+   "score": 41
   },
   {
    "title": "Asisten Tenaga Teknis Kefarmasian",
@@ -231,7 +215,7 @@
    "url": "https://www.jobleads.com/id/job/apoteker-penanggung-jawab--sleman--e6c9f95d6fb865772026e473ca8c542c5",
    "source": "JSearch",
    "via": "JobLeads",
-   "postedAt": "2026-12-14T00:00:00.000Z",
+   "postedAt": "2026-12-15T00:00:00.000Z",
    "type": "Full-time",
    "remote": false,
    "description": "Buana Varian Group membuka kesempatan bagi Apoteker Penanggung Jawab (APJ) yang berkompeten, berintegritas, dan memiliki jiwa kepemimpinan untuk bergabung bersama jaringan apotek kami di wilayah Yogyakarta. Posisi full-time ini dibuka untuk penempatan di cabang: Sebagai Apoteker Penanggung Jawab, Anda memegang peran strategis dalam memimpin operasional harian apotek, menjaga kualitas pelayanan kefarmasian kepada pasien, membimbing tim cabang, serta memastikan seluruh praktik berjalan sesuai regulasi yang berlaku. Pengelolaan Operasional Apotek: Memimpin dan mengawasi seluruh alur operasional harian apotek, mulai dari perencanaan, pengadaan, penerimaan, penyimpanan, hingga penyerahan obat. Manajemen Stok & Pengadaan: Merencanakan kebutuhan stok, menandatangani Surat Pesanan (SP) ke PBF, mengawasi penerapan standar penyimpanan (FEFO/FIFO), serta memastikan pelaksanaan stock opname berkala ",
