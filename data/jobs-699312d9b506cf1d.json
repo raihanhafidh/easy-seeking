@@ -1,8 +1,8 @@
 {
- "generatedAt": "2027-01-01T06:41:26.216Z",
- "searchedAt": "2027-01-01T06:41:26.216Z",
+ "generatedAt": "2027-01-01T23:30:48.802Z",
+ "searchedAt": "2027-01-01T23:30:48.802Z",
  "profileKey": "a3ed1c6e15db",
- "cursor": 0,
+ "cursor": 1,
  "location": "Yogyakarta",
  "queries": [
   "Admin Klinik",
@@ -11,10 +11,10 @@
   "Staf Kesehatan"
  ],
  "status": {
-  "jsearch": "ok: Staf Kesehatan",
+  "jsearch": "ok: Admin Klinik",
   "jooble": "no-key"
  },
- "added": 0,
+ "added": 1,
  "jobs": [
   {
    "title": "Asisten Apoteker - Radiografer - Analis Laboratorium - Staf Keuangan",
@@ -33,6 +33,22 @@
    "score": 63
   },
   {
+   "title": "Admin Klinik",
+   "company": "Palagan Animal Care",
+   "location": "Sleman Regency, Special Region of Yogyakarta",
+   "url": "https://www.lokerjogja.id/lowongan/admin-klinik-di-palagan-animal-care/",
+   "source": "JSearch",
+   "via": "Loker Jogja",
+   "postedAt": "2026-12-28T00:00:00.000Z",
+   "type": "Full-time",
+   "remote": false,
+   "description": "Palagan Animal Care saat ini membuka lowongan kerja untuk posisi sebagai Admin Klinik. Syarat Pekerjaan : • Minimal lulusan SMA /SMK • Jujur, teliti, disiplin, dan bertanggung jawab • Tidak takut dan sayang hewan • Bersedia mengikuti SOP klinik • Mampu berkomunikasi dengan baik kepada pasien maupun rekan kerja • Menguasai komputer dasar (Ms. Office) & administrasi pelayanan • Mau dan mampu bekerja secara individu maupun tim Persyaratan : • CV dan Surat Lamaran Kerja • KK, Kartu Identitas, dan Pas Foto Terbaru • Ijazah dan Transkrip Nilai Terbaru",
+   "query": "Admin Klinik",
+   "firstSeen": "2027-01-01T23:30:48.802Z",
+   "id": "https://www.lokerjogja.id/lowongan/admin-klinik-di-palagan-animal-care/",
+   "score": 63
+  },
+  {
    "title": "Administrator Klinik Hewan (Full Time) - Sleman, DI Yogyakarta",
    "company": "Private Advertiser",
    "location": "Sleman Regency, Special Region of Yogyakarta",
@@ -46,38 +62,6 @@
    "query": "Admin Klinik",
    "firstSeen": "2026-12-15T04:59:52.823Z",
    "id": "https://annmqtx.blogspot.com/",
-   "score": 63
-  },
-  {
-   "title": "Sozo Skin - Asisten Apoteker (Yogyakarta Bantul)",
-   "company": "SEVEN Retail Group",
-   "location": "Yogyakarta City, Special Region of Yogyakarta",
-   "url": "https://bebee.com/id/jobs/sozo-skin-asisten-apoteker-yogyakarta-bantul-seven-retail-group-yogyakarta-yogyakarta-special-region--t7xk-928741708",
-   "source": "JSearch",
-   "via": "BeBee",
-   "postedAt": null,
-   "type": "Full-time",
-   "remote": false,
-   "description": "NEW CLINIC: YOGYAKARTA BANTUL Kualifikasi: • Pendidikan WAJIB D3 Farmasi • Memiliki Surat Tanda Registrasi Tenaga Teknik Kefarmasian (STRTTK) aktif sesuai domisili • Memiliki Kartu Tanda Anggota PAFI • Memiliki Sertifikat Kompetensi • Berpengalaman min. 1 tahun di bidang yang sama • Mempunyai kemauan dan kemampuan belajar • Berorientasi kepada pelayanan Deskripsi Pekerjaan: • Memberikan informasi kepada customer mengenai informasi product maupun treatment • Membantu customer dalam proses registrasi maupun pembayaran • Memberikan penjelasan tentang penggunaan obat dengan jelas dan tepat kepada pasien • Menangani keluhan pasien terkait obat minum dan obat suntik serta membuat pelaporan ESO (Efek Samping Obat) • Melakukan pencatatan penggunaan obat terapi dan penggunaan obat minum pasien • Melakukan pengawasan terhadap stock (stock opname) dan distribusi obat di klinik.",
-   "query": "Asisten Apoteker",
-   "firstSeen": "2026-12-11T08:03:10.933Z",
-   "id": "https://bebee.com/id/jobs/sozo-skin-asisten-apoteker-yogyakarta-bantul-seven-retail-group-yogyakarta-yogyakarta-special-region--t7xk-928741708",
-   "score": 63
-  },
-  {
-   "title": "Asisten Apoteker (Tenaga Teknis Kefarmasian)",
-   "company": "Adibayu Group",
-   "location": "Sleman Regency, Special Region of Yogyakarta",
-   "url": "https://glints.com/id/opportunities/jobs/asisten-apoteker-tenaga-teknis-kefarmasian/c82603d6-f284-4e5e-be65-3e7b2e5fecad",
-   "source": "JSearch",
-   "via": "Glints",
-   "postedAt": null,
-   "type": "Full-time",
-   "remote": false,
-   "description": "Deskripsi Pekerjaan Adibayu Group membuka kesempatan bagi Tenaga Teknis Kefarmasian (Asisten Apoteker) yang kompeten, teliti, dan berorientasi pada pelayanan untuk mendukung operasional apotek sesuai standar kefarmasian dan regulasi yang berlaku. Posisi ini akan bekerja di bawah supervisi Apoteker Penanggung Jawab (APJ) dan Apoteker Pendamping dalam memberikan pelayanan terbaik kepada pelanggan. Tanggung Jawab Utama • Mendukung proses pelayanan resep, mulai dari penyiapan obat, peracikan apabila diperlukan, pelabelan, hingga dispensing sesuai instruksi dan supervisi apoteker. • Memberikan informasi dasar terkait penggunaan obat kepada pasien sesuai kompetensi dan kewenangan TTK serta mengarahkan pasien kepada apoteker • Melaksanakan penerimaan, pemeriksaaan, penyimpanan, dan penataan obat alat kesehatan serta Bahan Medis Habis Pakai (BMHP) sesuai ketentuan penyimpanan. • Melakukan pemeri",
-   "query": "Asisten Apoteker",
-   "firstSeen": "2026-12-11T08:03:10.933Z",
-   "id": "https://glints.com/id/opportunities/jobs/asisten-apoteker-tenaga-teknis-kefarmasian/c82603d6-f284-4e5e-be65-3e7b2e5fecad",
    "score": 63
   },
   {
@@ -174,22 +158,6 @@
    "query": "Asisten Apoteker",
    "firstSeen": "2026-12-23T15:45:31.749Z",
    "id": "https://www.jobleads.com/id/job/apoteker-penanggung-jawab--sleman--e6c9f95d6fb865772026e473ca8c542c5",
-   "score": 31
-  },
-  {
-   "title": "Admin Apotek",
-   "company": "Apotek La Finia",
-   "location": "Yogyakarta City, Special Region of Yogyakarta",
-   "url": "https://mailezz.com/vacancies/7b8affc9-80b0-4aeb-82d9-1f2e8d8fe227",
-   "source": "JSearch",
-   "via": "Mailezz",
-   "postedAt": null,
-   "type": "",
-   "remote": false,
-   "description": "Informasi lowongan kerja posisi Admin Apotek di Apotek La Finia untuk wilayah penempatan Yogyakarta, DI Yogyakarta. Kualifikasi & Persyaratan: • Wanita • Pendidikan min. SMA/SMK/D3 (keuangan/administrasi) • Lulusan baru/pengalaman • Teliti, rapi, jujur, bekerja dalam tim • Dapat operasikan Ms. Office • Diutamakan domisili dekat dengan lokasi apotek Pendidikan Minimum: SMA/SMK Lamar sekarang melalui portal karir Mailezz untuk proses seleksi lebih cepat dan terhubung langsung dengan tim rekruter perusahaan.",
-   "query": "Asisten Apoteker",
-   "firstSeen": "2026-12-11T08:03:10.933Z",
-   "id": "https://mailezz.com/vacancies/7b8affc9-80b0-4aeb-82d9-1f2e8d8fe227",
    "score": 31
   }
  ]
