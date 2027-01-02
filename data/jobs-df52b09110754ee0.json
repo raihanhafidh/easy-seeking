@@ -1,8 +1,8 @@
 {
- "generatedAt": "2027-01-01T16:37:05.113Z",
- "searchedAt": "2027-01-01T16:37:05.113Z",
+ "generatedAt": "2027-01-02T05:57:39.557Z",
+ "searchedAt": "2027-01-02T05:57:39.557Z",
  "profileKey": "4962d8e440ed",
- "cursor": 0,
+ "cursor": 1,
  "location": "Remote",
  "queries": [
   "Graphic Designer",
@@ -13,7 +13,7 @@
   "Marketing Communication"
  ],
  "status": {
-  "jsearch": "ok: Marketing Communication",
+  "jsearch": "ok: Graphic Designer",
   "jooble": "no-key"
  },
  "added": 0,
